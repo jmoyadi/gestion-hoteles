@@ -40,3 +40,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Configuración local de la base de datos
+db.properties
