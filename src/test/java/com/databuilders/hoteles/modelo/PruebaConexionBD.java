@@ -1,4 +1,5 @@
-package com.databuilders.hoteles;
+package com.databuilders.hoteles.modelo;
+import com.databuilders.hoteles.ConexionBD;
 
 import java.sql.Connection;
 import java.sql.SQLException;
