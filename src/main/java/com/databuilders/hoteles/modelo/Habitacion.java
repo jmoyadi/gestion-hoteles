@@ -188,8 +188,10 @@ public abstract class Habitacion implements Identificable {
     @Override
     public String toString() {
         // El id va delante, como en Cliente, Hotel y Reserva: es el dato que se
-        // pide al reservar (el número de puerta se repite entre hoteles)
-        return String.format("[%d] Hab. %d · %d persona(s) · %.2f €/noche",
+        // pide al reservar (el número de puerta se repite entre hoteles).
+        // "EUR" y no el símbolo del euro: la consola de Windows no lo muestra
+        // (sale "?" con la página de códigos 850).
+        return String.format("[%d] Hab. %d · %d persona(s) · %.2f EUR/noche",
                 getId(), numero, capacidad, precioNoche);
     }
 

@@ -303,10 +303,13 @@ public final class Reserva implements Identificable {
      * Texto legible de la reserva. Del cliente y del hotel solo se muestra el
      * nombre: imprimir el objeto entero provocaría un bucle infinito, porque el
      * cliente también conoce sus reservas.
+     *
+     * Se usan "-" y "EUR" en lugar de la flecha y del símbolo del euro, que
+     * la consola de Windows no muestra (salen como "?").
      */
     @Override
     public String toString() {
-        return String.format("[%d] %s → %s (%d noches) · %s %s · %s · %d hab. · %d pers. · %.2f € · %s",
+        return String.format("[%d] %s - %s (%d noches) · %s %s · %s · %d hab. · %d pers. · %.2f EUR · %s",
                 id, fechaEntrada, fechaSalida, calcularNoches(),
                 cliente.getNombre(), cliente.getApellidos(), hotel.getNombre(),
                 habitaciones.size(), numPersonas, importe, estado);
