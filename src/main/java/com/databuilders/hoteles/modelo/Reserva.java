@@ -68,6 +68,54 @@ public final class Reserva implements Identificable {
     }
 
     /**
+     * Reconstruye una reserva que ya está guardada en la base de datos.
+     * Lo usa ReservaDAOJdbc al leer.
+     *
+     * Se diferencia del constructor anterior en que recibe el estado y el
+     * importe guardados (una reserva leída puede estar cancelada, y su importe
+     * es el que se calculó al crearla) y en que no comprueba que las
+     * habitaciones sean del hotel ni la capacidad: eso ya se comprobó al
+     * guardarla (procedimiento crear_reserva), y el hotel leído no trae
+     * cargadas sus habitaciones. Sí comprueba los datos básicos, para no
+     * crear un objeto inválido si la base de datos tuviera algo incorrecto.
+     *
+     * Constructor añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Reserva(int id, LocalDate fechaEntrada, LocalDate fechaSalida, int numPersonas,
+                   double importe, EstadoReserva estado, Cliente cliente, Hotel hotel,
+                   List<Habitacion> habitaciones) throws DatosInvalidosException {
+
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        if (cliente == null || hotel == null || estado == null) {
+            throw new DatosInvalidosException(
+                    "La reserva debe tener un cliente, un hotel y un estado.");
+        }
+        if (fechaEntrada == null || fechaSalida == null || !fechaSalida.isAfter(fechaEntrada)) {
+            throw new DatosInvalidosException(
+                    "La fecha de salida debe ser posterior a la entrada.");
+        }
+        if (numPersonas <= 0) {
+            throw new DatosInvalidosException("El número de personas debe ser positivo.");
+        }
+        if (habitaciones == null || habitaciones.isEmpty()) {
+            throw new DatosInvalidosException(
+                    "La reserva debe incluir al menos una habitación.");
+        }
+
+        this.id = id;
+        this.fechaEntrada = fechaEntrada;
+        this.fechaSalida = fechaSalida;
+        this.numPersonas = numPersonas;
+        this.importe = importe;
+        this.estado = estado;
+        this.cliente = cliente;
+        this.hotel = hotel;
+        this.habitaciones = new ArrayList<>(habitaciones);
+    }
+
+    /**
      * Reglas que deben cumplir los datos de una reserva, tanto al crearla
      * como al modificarla (nota del diagrama de clases). Están en un solo
      * método para no escribirlas dos veces.

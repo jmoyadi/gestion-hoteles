@@ -35,6 +35,26 @@ final class ErroresSQL {
     }
 
     /**
+     * Código de error de MySQL (MYSQL_ERRNO). El protocolo lo envía como un
+     * número sin signo de 16 bits (0-65535), pero algunos drivers lo leen con
+     * signo y los códigos propios mayores de 32767 llegan negativos (50002
+     * llega como -15534). El & 0xFFFF lo deja siempre en positivo, así que
+     * funciona igual con cualquier driver.
+     */
+    static int codigo(SQLException e) {
+        return e.getErrorCode() & 0xFFFF;
+    }
+
+    /**
+     * Texto del error que ha enviado MySQL (por ejemplo, el MESSAGE_TEXT de un
+     * SIGNAL), sin el prefijo "(conn=N) " que añaden algunos drivers.
+     */
+    static String mensaje(SQLException e) {
+        String texto = e.getMessage();
+        return texto == null ? "" : texto.replaceFirst("^\\(conn=\\d+\\)\\s*", "");
+    }
+
+    /**
      * Error de base de datos que no es una regla de la aplicación.
      *
      * @param operacion qué se estaba haciendo, para el mensaje ("guardar el cliente")

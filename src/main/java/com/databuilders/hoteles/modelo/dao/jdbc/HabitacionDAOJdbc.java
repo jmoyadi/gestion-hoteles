@@ -65,6 +65,10 @@ public class HabitacionDAOJdbc implements HabitacionDAO {
     private static final String LISTAR_POR_HOTEL =
             COLUMNAS + " WHERE h.hotel_id = ? ORDER BY h.id";
 
+    private static final String LISTAR_POR_RESERVA = COLUMNAS
+            + " JOIN reserva_habitacion rh ON rh.habitacion_id = h.id"
+            + " WHERE rh.reserva_id = ? ORDER BY h.id";
+
     /**
      * Libres = sin ninguna reserva no cancelada que se solape con las fechas.
      * Es la misma condición que Habitacion.estaDisponible() y que el
@@ -118,6 +122,25 @@ public class HabitacionDAOJdbc implements HabitacionDAO {
     public List<Habitacion> buscarDisponibles(int idHotel, LocalDate entrada, LocalDate salida)
             throws PersistenciaException {
         return consultar(BUSCAR_DISPONIBLES, idHotel, entrada, salida);
+    }
+
+    /**
+     * Habitaciones de una reserva. Visibilidad de paquete: la usa
+     * ReservaDAOJdbc con su propia conexión, para no abrir una nueva por
+     * cada reserva que lee.
+     */
+    List<Habitacion> listarPorReserva(Connection conexion, int idReserva)
+            throws SQLException, PersistenciaException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(LISTAR_POR_RESERVA)) {
+            sentencia.setInt(1, idReserva);
+            List<Habitacion> habitaciones = new ArrayList<>();
+            try (ResultSet fila = sentencia.executeQuery()) {
+                while (fila.next()) {
+                    habitaciones.add(aHabitacion(fila));
+                }
+            }
+            return habitaciones;
+        }
     }
 
     // ---------- Guardar ----------
