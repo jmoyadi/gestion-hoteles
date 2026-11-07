@@ -23,33 +23,36 @@ public class HabitacionController extends ControladorBase {
         super(datos);
     }
 
-    public void altaHabitacionEstandar(int idHotel, int id, int numero,
+    /** @return el id generado por la base de datos */
+    public int altaHabitacionEstandar(int idHotel, int numero,
                                        int capacidad, double precioNoche,
                                        boolean tieneEscritorio, boolean tieneMinibar)
             throws GestionHotelesException {
 
-        datos.agregarHabitacion(idHotel,
-                new Estandar(id, numero, capacidad, precioNoche,
+        return datos.agregarHabitacion(idHotel,
+                new Estandar(numero, capacidad, precioNoche,
                         tieneEscritorio, tieneMinibar));
     }
 
-    public void altaHabitacionSuperior(int idHotel, int id, int numero,
+    /** @return el id generado por la base de datos */
+    public int altaHabitacionSuperior(int idHotel, int numero,
                                        int capacidad, double precioNoche,
                                        boolean tieneZonaEstar, boolean tieneVistas)
             throws GestionHotelesException {
 
-        datos.agregarHabitacion(idHotel,
-                new Superior(id, numero, capacidad, precioNoche,
+        return datos.agregarHabitacion(idHotel,
+                new Superior(numero, capacidad, precioNoche,
                         tieneZonaEstar, tieneVistas));
     }
 
-    public void altaHabitacionSuite(int idHotel, int id, int numero,
+    /** @return el id generado por la base de datos */
+    public int altaHabitacionSuite(int idHotel, int numero,
                                     int capacidad, double precioNoche,
                                     boolean tieneSalonIndependiente, int numeroBanos)
             throws GestionHotelesException {
 
-        datos.agregarHabitacion(idHotel,
-                new Suite(id, numero, capacidad, precioNoche,
+        return datos.agregarHabitacion(idHotel,
+                new Suite(numero, capacidad, precioNoche,
                         tieneSalonIndependiente, numeroBanos));
     }
 

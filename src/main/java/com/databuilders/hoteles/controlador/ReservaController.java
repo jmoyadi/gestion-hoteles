@@ -26,7 +26,8 @@ public class ReservaController extends ControladorBase {
         super(datos);
     }
 
-    public List<String> listarReservas() {
+    public List<String> listarReservas()
+            throws GestionHotelesException {
         return aTexto(datos.listarReservas());
     }
 
@@ -36,7 +37,8 @@ public class ReservaController extends ControladorBase {
     }
 
 
-    public void altaReserva(int idReserva, int idCliente, int idHotel,
+    /** Crea una reserva. El id lo genera la base de datos. @return el id generado */
+    public int altaReserva(int idCliente, int idHotel,
                             LocalDate fechaEntrada, LocalDate fechaSalida,
                             int numPersonas, List<Integer> idsHabitaciones)
             throws GestionHotelesException {
@@ -68,7 +70,6 @@ public class ReservaController extends ControladorBase {
         }
 
         Reserva reserva = new Reserva(
-                idReserva,
                 fechaEntrada,
                 fechaSalida,
                 numPersonas,
@@ -77,7 +78,7 @@ public class ReservaController extends ControladorBase {
                 habitacionesReserva
         );
 
-        datos.agregarReserva(reserva);
+        return datos.agregarReserva(reserva);
     }
 
 
@@ -99,15 +100,18 @@ public class ReservaController extends ControladorBase {
         return aTexto(datos.buscarReservasPorHotel(idHotel));
     }
 
-    public List<String> buscarReservasPorFechaEntrada(LocalDate fecha) {
+    public List<String> buscarReservasPorFechaEntrada(LocalDate fecha)
+            throws GestionHotelesException {
         return aTexto(datos.buscarReservasPorFechaEntrada(fecha));
     }
 
-    public List<String> buscarReservasPorFechaSalida(LocalDate fecha) {
+    public List<String> buscarReservasPorFechaSalida(LocalDate fecha)
+            throws GestionHotelesException {
         return aTexto(datos.buscarReservasPorFechaSalida(fecha));
     }
 
-    public List<String> buscarReservasPorEstado(String estado) {
+    public List<String> buscarReservasPorEstado(String estado)
+            throws GestionHotelesException {
 
         EstadoReserva estadoReserva = estadoDeTexto(estado);
         return aTexto(datos.buscarReservasPorEstado(estadoReserva));

@@ -91,12 +91,12 @@ public class HotelView {
     }
 
     private void altaHotel() throws GestionHotelesException {
-        int id = consola.leerEntero("ID del hotel: ");
+        // El id ya no se pide: lo genera la base de datos y se muestra al final
         String nombre = consola.leerTexto("Nombre: ");
         String ciudad = consola.leerTexto("Ciudad: ");
 
-        controlador.altaHotel(id, nombre, ciudad);
+        int id = controlador.altaHotel(nombre, ciudad);
 
-        System.out.println("Hotel añadido correctamente.");
+        System.out.println("Hotel añadido correctamente con ID " + id + ".");
     }
 }

@@ -116,8 +116,10 @@ public abstract class Habitacion implements Identificable {
 
     /**
      * Registra una reserva que incluye esta habitación.
-     * Visibilidad de paquete: solo la llama Datos al dar de alta la reserva,
-     * para que la vista no pueda alterar la ocupación directamente.
+     * Visibilidad de paquete, para que la vista no pueda alterar la ocupación.
+     * Desde el Producto 3 la disponibilidad de la aplicación la calcula la
+     * base de datos (HabitacionDAO.buscarDisponibles); esta lista solo se usa
+     * con objetos en memoria, como en las pruebas de ReservaTest.
      */
     void agregarReserva(Reserva reserva) {
         if (reserva == null) {
@@ -130,8 +132,8 @@ public abstract class Habitacion implements Identificable {
 
     /**
      * Quita una reserva de esta habitación (cuando se modifica una reserva y
-     * la habitación deja de estar incluida). Visibilidad de paquete: solo la
-     * llama Datos.
+     * la habitación deja de estar incluida). Visibilidad de paquete; igual que
+     * agregarReserva, solo se usa con objetos en memoria.
      */
     void quitarReserva(Reserva reserva) {
         reservas.remove(reserva);

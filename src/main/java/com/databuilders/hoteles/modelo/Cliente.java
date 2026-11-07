@@ -78,8 +78,8 @@ public class Cliente implements Identificable {
 
     /**
      * Registra una reserva hecha por este cliente.
-     * Visibilidad de paquete: solo la llama Datos al dar de alta la reserva,
-     * así la lista del cliente y la de Datos no pueden contradecirse.
+     * Visibilidad de paquete: solo la llama Datos, al cargar las reservas del
+     * cliente leídas de la base de datos (así se muestran y se cuentan).
      */
     void agregarReserva(Reserva reserva) {
         if (reserva == null) {

@@ -81,7 +81,7 @@ public class ReservaView {
     }
 
     private void altaReserva() throws GestionHotelesException {
-        int idReserva = consola.leerEntero("ID de la reserva: ");
+        // El id de la reserva ya no se pide: lo genera la base de datos
         int idCliente = consola.leerEntero("ID del cliente: ");
         int idHotel = consola.leerEntero("ID del hotel: ");
 
@@ -112,8 +112,7 @@ public class ReservaView {
             return;
         }
 
-        controlador.altaReserva(
-                idReserva,
+        int idReserva = controlador.altaReserva(
                 idCliente,
                 idHotel,
                 entrada,
@@ -122,7 +121,7 @@ public class ReservaView {
                 idsHabitaciones
         );
 
-        System.out.println("Reserva creada correctamente.");
+        System.out.println("Reserva creada correctamente con ID " + idReserva + ".");
     }
 
 

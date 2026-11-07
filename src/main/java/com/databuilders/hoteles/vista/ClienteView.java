@@ -72,14 +72,14 @@ public class ClienteView {
     }
 
     private void altaCliente() throws GestionHotelesException {
-        int id = consola.leerEntero("ID del cliente: ");
+        // El id ya no se pide: lo genera la base de datos y se muestra al final
         String nombre = consola.leerTexto("Nombre: ");
         String apellidos = consola.leerTexto("Apellidos: ");
         String email = consola.leerTexto("Email: ");
 
-        controlador.altaCliente(id, nombre, apellidos, email);
+        int id = controlador.altaCliente(nombre, apellidos, email);
 
-        System.out.println("Cliente añadido correctamente.");
+        System.out.println("Cliente añadido correctamente con ID " + id + ".");
     }
 
     private void modificarCliente() throws GestionHotelesException {

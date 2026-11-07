@@ -77,9 +77,8 @@ public class Hotel implements Identificable {
 
     /**
      * Añade una habitación a este hotel.
-     * Visibilidad de paquete: solo la llama Datos.agregarHabitacion, que antes
-     * comprueba que el id no se use en ningún otro hotel de la cadena.
-     * Aquí se comprueba que el número de puerta no se repita en este hotel
+     * Visibilidad de paquete: solo la llama Datos, al cargar las habitaciones
+     * del hotel leídas de la base de datos. Aquí se comprueba que el número de puerta no se repita en este hotel
      * (el mismo número sí puede existir en otro hotel).
      */
     void agregarHabitacion(Habitacion habitacion) throws ElementoDuplicadoException {

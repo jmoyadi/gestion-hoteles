@@ -27,16 +27,19 @@ public class HotelController extends ControladorBase {
         super(datos);
     }
 
-    public void altaHotel(int id, String nombre, String ciudad)
+    /** Da de alta un hotel. El id lo genera la base de datos. @return el id generado */
+    public int altaHotel(String nombre, String ciudad)
             throws GestionHotelesException {
-        datos.agregarHotel(new Hotel(id, nombre, ciudad));
+        return datos.agregarHotel(new Hotel(nombre, ciudad));
     }
 
-    public List<String> listarHoteles() {
+    public List<String> listarHoteles()
+            throws GestionHotelesException {
         return aTexto(datos.listarHoteles());
     }
 
-    public List<String> buscarHotelesPorCiudad(String ciudad) {
+    public List<String> buscarHotelesPorCiudad(String ciudad)
+            throws GestionHotelesException {
         return aTexto(datos.buscarHotelesPorCiudad(ciudad));
     }
 

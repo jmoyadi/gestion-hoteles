@@ -66,29 +66,32 @@ public class HabitacionView {
 
         String categoria = consola.leerCategoria();
 
-        int id = consola.leerEntero("ID de la habitación (único en la cadena): ");
+        // El id ya no se pide: lo genera la base de datos y se muestra al final
         int numero = consola.leerEntero("Número de habitación: ");
         int capacidad = consola.leerEntero("Capacidad (personas): ");
         double precio = consola.leerDecimal("Precio por noche (EUR): ");
 
-        switch (categoria) {
+        int id = switch (categoria) {
             case "estandar" -> controlador.altaHabitacionEstandar(
-                    idHotel, id, numero, capacidad, precio,
+                    idHotel, numero, capacidad, precio,
                     consola.leerSiNo("¿Tiene escritorio? (s/n): "),
                     consola.leerSiNo("¿Tiene minibar? (s/n): "));
 
             case "superior" -> controlador.altaHabitacionSuperior(
-                    idHotel, id, numero, capacidad, precio,
+                    idHotel, numero, capacidad, precio,
                     consola.leerSiNo("¿Tiene zona de estar? (s/n): "),
                     consola.leerSiNo("¿Tiene vistas? (s/n): "));
 
             case "suite" -> controlador.altaHabitacionSuite(
-                    idHotel, id, numero, capacidad, precio,
+                    idHotel, numero, capacidad, precio,
                     consola.leerSiNo("¿Tiene salón independiente? (s/n): "),
                     consola.leerEntero("Número de baños: "));
-        }
 
-        System.out.println("Habitación añadida correctamente.");
+            // No puede pasar: leerCategoria() solo devuelve esos tres valores
+            default -> throw new IllegalStateException("Categoría desconocida: " + categoria);
+        };
+
+        System.out.println("Habitación añadida correctamente con ID " + id + ".");
     }
 
     private void buscarDisponibles() throws GestionHotelesException {

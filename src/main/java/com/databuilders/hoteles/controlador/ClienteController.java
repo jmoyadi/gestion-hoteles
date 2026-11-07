@@ -20,16 +20,19 @@ public class ClienteController extends ControladorBase {
         super(datos);
     }
 
-    public void altaCliente(int id, String nombre, String apellidos, String email)
+    /** Da de alta un cliente. El id lo genera la base de datos. @return el id generado */
+    public int altaCliente(String nombre, String apellidos, String email)
             throws GestionHotelesException {
-        datos.agregarCliente(new Cliente(id, nombre, apellidos, email));
+        return datos.agregarCliente(new Cliente(nombre, apellidos, email));
     }
 
-    public List<String> listarClientes() {
+    public List<String> listarClientes()
+            throws GestionHotelesException {
         return aTexto(datos.listarClientes());
     }
 
-    public List<String> buscarClientesPorNombre(String texto) {
+    public List<String> buscarClientesPorNombre(String texto)
+            throws GestionHotelesException {
         return aTexto(datos.buscarClientesPorNombre(texto));
     }
 
