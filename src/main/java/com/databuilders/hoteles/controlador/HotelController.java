@@ -41,42 +41,38 @@ public class HotelController {
         return aTexto(datos.buscarHotelesPorCiudad(ciudad));
     }
 
+    /**
+     * Habitaciones de un hotel libres hoy (de hoy a mañana).
+     * Se piden a Datos, que es el único que accede a los datos: en el P3
+     * Datos usará los DAO y este método seguirá funcionando sin cambios.
+     */
     public List<String> habitacionesDisponiblesHoy(int idHotel)
             throws GestionHotelesException {
-        Hotel hotel = datos.buscarHotelPorId(idHotel);
         LocalDate hoy = LocalDate.now();
-
-        return aTexto(hotel.getHabitacionesDisponibles(hoy, hoy.plusDays(1)));
+        return aTexto(datos.buscarHabitacionesDisponibles(idHotel, hoy, hoy.plusDays(1)));
     }
 
-
+    /**
+     * Habitaciones de un hotel de una categoría. El controlador solo traduce
+     * la opción de la vista a la clase del modelo; el filtro lo hace
+     * Datos.listarHabitacionesPorCategoria.
+     */
     public List<String> habitacionesPorCategoria(int idHotel, String categoria)
             throws GestionHotelesException {
-
-        Hotel hotel = datos.buscarHotelPorId(idHotel);
-        Class<? extends Habitacion> clase = claseDeCategoria(categoria);
-
-        List<Habitacion> resultado = new ArrayList<>();
-
-        for (Habitacion habitacion : hotel.getHabitaciones()) {
-            if (clase.isInstance(habitacion)) {
-                resultado.add(habitacion);
-            }
-        }
-
-        return aTexto(resultado);
+        return aTexto(datos.listarHabitacionesPorCategoria(idHotel, claseDeCategoria(categoria)));
     }
 
-
+    /** Número de habitaciones de un hotel libres entre dos fechas. */
     public int contarHabitacionesDisponibles(
             int idHotel, LocalDate entrada, LocalDate salida)
             throws GestionHotelesException {
-        Hotel hotel = datos.buscarHotelPorId(idHotel);
-
-        return hotel.contarHabitacionesDisponibles(entrada, salida);
+        return datos.contarHabitacionesDisponibles(idHotel, entrada, salida);
     }
 
-
+    /**
+     * Traduce la categoría que elige el usuario en la vista a la clase hija
+     * de Habitacion. Así la vista no necesita importar clases del modelo.
+     */
     private Class<? extends Habitacion> claseDeCategoria(String categoria) {
         return switch (categoria.toUpperCase()) {
             case "ESTANDAR" -> Estandar.class;
