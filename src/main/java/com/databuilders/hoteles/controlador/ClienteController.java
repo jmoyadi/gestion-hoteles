@@ -5,7 +5,6 @@ import com.databuilders.hoteles.excepciones.GestionHotelesException;
 import com.databuilders.hoteles.modelo.Cliente;
 import com.databuilders.hoteles.modelo.Datos;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -15,15 +14,10 @@ import java.util.List;
  * Operaciones procedentes del Controlador del Producto 2, añadidas con
  * ayuda de IA (Claude).
  */
-public class ClienteController {
-
-    private final Datos datos;
+public class ClienteController extends ControladorBase {
 
     public ClienteController(Datos datos) {
-        if (datos == null) {
-            throw new IllegalArgumentException("Los datos no pueden ser nulos.");
-        }
-        this.datos = datos;
+        super(datos);
     }
 
     public void altaCliente(int id, String nombre, String apellidos, String email)
@@ -56,15 +50,5 @@ public class ClienteController {
 
     public void eliminarCliente(int id) throws GestionHotelesException {
         datos.eliminarCliente(id);
-    }
-
-    private List<String> aTexto(List<?> elementos) {
-        List<String> textos = new ArrayList<>();
-
-        for (Object elemento : elementos) {
-            textos.add(elemento.toString());
-        }
-
-        return textos;
     }
 }

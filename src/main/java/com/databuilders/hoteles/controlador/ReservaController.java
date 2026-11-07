@@ -20,15 +20,10 @@ import java.util.List;
  * Operaciones procedentes del Controlador del Producto 2, añadidas con
  * ayuda de IA (Claude).
  */
-public class ReservaController {
-
-    private final Datos datos;
+public class ReservaController extends ControladorBase {
 
     public ReservaController(Datos datos) {
-        if (datos == null) {
-            throw new IllegalArgumentException("Los datos no pueden ser nulos.");
-        }
-        this.datos = datos;
+        super(datos);
     }
 
     public List<String> listarReservas() {
@@ -130,15 +125,5 @@ public class ReservaController {
             case "finalizada" -> EstadoReserva.FINALIZADA;
             default -> throw new IllegalArgumentException("Estado no válido.");
         };
-    }
-
-    private List<String> aTexto(List<?> elementos) {
-        List<String> textos = new ArrayList<>();
-
-        for (Object elemento : elementos) {
-            textos.add(elemento.toString());
-        }
-
-        return textos;
     }
 }

@@ -10,7 +10,6 @@ import com.databuilders.hoteles.modelo.Suite;
 import com.databuilders.hoteles.excepciones.GestionHotelesException;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -22,15 +21,10 @@ import java.util.List;
  * Consultas de habitaciones a través de Datos corregidas con ayuda de IA
  * (Claude) en el Producto 3.
  */
-public class HotelController {
-
-    private final Datos datos;
+public class HotelController extends ControladorBase {
 
     public HotelController(Datos datos) {
-        if (datos == null) {
-            throw new IllegalArgumentException("Los datos no pueden ser nulos.");
-        }
-        this.datos = datos;
+        super(datos);
     }
 
     public void altaHotel(int id, String nombre, String ciudad)
@@ -85,16 +79,5 @@ public class HotelController {
             case "SUITE" -> Suite.class;
             default -> throw new IllegalArgumentException("Categoría no válida.");
         };
-    }
-
-
-    private List<String> aTexto(List<?> elementos) {
-        List<String> textos = new ArrayList<>();
-
-        for (Object elemento : elementos) {
-            textos.add(elemento.toString());
-        }
-
-        return textos;
     }
 }
