@@ -15,8 +15,11 @@ import java.util.List;
 /**
  * Contiene todos los datos de la aplicación y las operaciones sobre ellos (MVC).
  *
- * Los clientes, hoteles y reservas se guardan en tres repositorios genéricos
- * (Repositorio<T>), que se encargan de guardar y buscar por id. Datos se
+ * Los clientes y los hoteles se guardan en dos repositorios genéricos
+ * (Repositorio<T>), que se encargan de guardar y buscar por id. Las reservas
+ * se guardan solo en la lista de cada Cliente, para no tenerlas duplicadas
+ * (corrección del consultor en el P2); cuando hace falta verlas todas se
+ * recorren los clientes con obtenerTodasLasReservas(). Datos se
  * queda con las reglas de negocio (por ejemplo, que el cliente de una
  * reserva esté registrado o que las habitaciones estén libres).
  *
@@ -32,6 +35,10 @@ public class Datos {
     private final Repositorio<Cliente> clientes = new Repositorio<>("un cliente");
     private final Repositorio<Hotel> hoteles = new Repositorio<>("un hotel");
 
+    /**
+     * Junta las reservas de todos los clientes. Es la única forma de ver
+     * todas las reservas, porque ya no hay un repositorio propio de reservas.
+     */
     private List<Reserva> obtenerTodasLasReservas() {
         List<Reserva> resultado = new ArrayList<>();
 
