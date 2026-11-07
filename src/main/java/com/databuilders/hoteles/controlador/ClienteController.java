@@ -11,6 +11,9 @@ import java.util.List;
 /**
  * Controlador encargado de gestionar las operaciones de clientes.
  * Actúa como puente entre ClienteView y el modelo.
+ *
+ * Operaciones procedentes del Controlador del Producto 2, añadidas con
+ * ayuda de IA (Claude).
  */
 public class ClienteController {
 

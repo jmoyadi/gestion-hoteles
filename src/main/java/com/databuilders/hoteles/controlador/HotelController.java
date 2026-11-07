@@ -16,6 +16,11 @@ import java.util.List;
 /**
  * Controlador encargado de gestionar las operaciones de hoteles.
  * Actúa como puente entre HotelView y el modelo.
+ *
+ * Operaciones procedentes del Controlador del Producto 2, añadidas con
+ * ayuda de IA (Claude).
+ * Consultas de habitaciones a través de Datos corregidas con ayuda de IA
+ * (Claude) en el Producto 3.
  */
 public class HotelController {
 

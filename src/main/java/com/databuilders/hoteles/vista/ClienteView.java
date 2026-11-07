@@ -9,6 +9,9 @@ import java.util.Scanner;
 
 /**
  * Vista encargada de mostrar el menú y las operaciones de clientes.
+ *
+ * Submenú procedente de VistaConsola del Producto 2, añadido con ayuda de
+ * IA (Claude).
  */
 public class ClienteView {
 

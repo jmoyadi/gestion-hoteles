@@ -14,6 +14,9 @@ import java.util.List;
 /**
  * Controlador encargado de gestionar las operaciones de habitaciones.
  * Actúa como puente entre HabitacionView y el modelo.
+ *
+ * Operaciones procedentes del Controlador del Producto 2, añadidas con
+ * ayuda de IA (Claude).
  */
 public class HabitacionController {
 
