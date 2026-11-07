@@ -4,9 +4,6 @@ package com.databuilders.hoteles.vista;
 import com.databuilders.hoteles.controlador.ClienteController;
 import com.databuilders.hoteles.excepciones.GestionHotelesException;
 
-import java.util.List;
-import java.util.Scanner;
-
 /**
  * Vista encargada de mostrar el menú y las operaciones de clientes.
  *
@@ -16,11 +13,11 @@ import java.util.Scanner;
 public class ClienteView {
 
     private final ClienteController controlador;
-    private final Scanner teclado;
+    private final Consola consola;
 
-    public ClienteView(ClienteController controlador, Scanner teclado) {
+    public ClienteView(ClienteController controlador, Consola consola) {
         this.controlador = controlador;
-        this.teclado = teclado;
+        this.consola = consola;
     }
 
     public void mostrarMenu() {
@@ -36,17 +33,17 @@ public class ClienteView {
             System.out.println("6. Consultar reservas de un cliente");
             System.out.println("0. Volver");
 
-            opcion = leerEntero("Selecciona una opción: ");
+            opcion = consola.leerEntero("Selecciona una opción: ");
 
             try {
                 switch (opcion) {
-                    case 1 -> mostrarLista(
+                    case 1 -> consola.mostrarLista(
                             "Clientes registrados",
                             controlador.listarClientes());
 
                     case 2 -> {
-                        String texto = leerTexto("Nombre o apellido a buscar: ");
-                        mostrarLista("Clientes encontrados",
+                        String texto = consola.leerTexto("Nombre o apellido a buscar: ");
+                        consola.mostrarLista("Clientes encontrados",
                                 controlador.buscarClientesPorNombre(texto));
                     }
 
@@ -57,8 +54,8 @@ public class ClienteView {
                     case 5 -> eliminarCliente();
 
                     case 6 -> {
-                        int id = leerEntero("ID del cliente: ");
-                        mostrarLista("Reservas del cliente",
+                        int id = consola.leerEntero("ID del cliente: ");
+                        consola.mostrarLista("Reservas del cliente",
                                 controlador.consultarReservasCliente(id));
                     }
 
@@ -68,17 +65,17 @@ public class ClienteView {
                 }
 
             } catch (GestionHotelesException e) {
-                mostrarError(e);
+                consola.mostrarError(e);
             }
 
         } while (opcion != 0);
     }
 
     private void altaCliente() throws GestionHotelesException {
-        int id = leerEntero("ID del cliente: ");
-        String nombre = leerTexto("Nombre: ");
-        String apellidos = leerTexto("Apellidos: ");
-        String email = leerTexto("Email: ");
+        int id = consola.leerEntero("ID del cliente: ");
+        String nombre = consola.leerTexto("Nombre: ");
+        String apellidos = consola.leerTexto("Apellidos: ");
+        String email = consola.leerTexto("Email: ");
 
         controlador.altaCliente(id, nombre, apellidos, email);
 
@@ -86,13 +83,13 @@ public class ClienteView {
     }
 
     private void modificarCliente() throws GestionHotelesException {
-        int id = leerEntero("ID del cliente a modificar: ");
+        int id = consola.leerEntero("ID del cliente a modificar: ");
 
-        mostrarLista("Cliente actual", controlador.buscarClientePorId(id));
+        consola.mostrarLista("Cliente actual", controlador.buscarClientePorId(id));
 
-        String nombre = leerTexto("Nuevo nombre: ");
-        String apellidos = leerTexto("Nuevos apellidos: ");
-        String email = leerTexto("Nuevo email: ");
+        String nombre = consola.leerTexto("Nuevo nombre: ");
+        String apellidos = consola.leerTexto("Nuevos apellidos: ");
+        String email = consola.leerTexto("Nuevo email: ");
 
         controlador.modificarCliente(id, nombre, apellidos, email);
 
@@ -100,65 +97,15 @@ public class ClienteView {
     }
 
     private void eliminarCliente() throws GestionHotelesException {
-        int id = leerEntero("ID del cliente a eliminar: ");
+        int id = consola.leerEntero("ID del cliente a eliminar: ");
 
-        mostrarLista("Cliente a eliminar", controlador.buscarClientePorId(id));
+        consola.mostrarLista("Cliente a eliminar", controlador.buscarClientePorId(id));
 
-        if (leerSiNo("¿Seguro que quieres eliminarlo? (s/n): ")) {
+        if (consola.leerSiNo("¿Seguro que quieres eliminarlo? (s/n): ")) {
             controlador.eliminarCliente(id);
             System.out.println("Cliente eliminado correctamente.");
         } else {
             System.out.println("Operación cancelada.");
         }
-    }
-
-    private int leerEntero(String mensaje) {
-        while (true) {
-            System.out.print(mensaje);
-
-            try {
-                return Integer.parseInt(teclado.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Debes introducir un número entero.");
-            }
-        }
-    }
-
-    private String leerTexto(String mensaje) {
-        System.out.print(mensaje);
-        return teclado.nextLine().trim();
-    }
-
-    private boolean leerSiNo(String mensaje) {
-        while (true) {
-            String respuesta = leerTexto(mensaje).toLowerCase();
-
-            if (respuesta.equals("s") || respuesta.equals("si")
-                    || respuesta.equals("sí")) {
-                return true;
-            }
-
-            if (respuesta.equals("n") || respuesta.equals("no")) {
-                return false;
-            }
-
-            System.out.println("Responde s o n.");
-        }
-    }
-
-    private void mostrarLista(String titulo, List<String> elementos) {
-        System.out.println("\n" + titulo + ":");
-
-        if (elementos.isEmpty()) {
-            System.out.println("  (no hay resultados)");
-        } else {
-            for (String elemento : elementos) {
-                System.out.println("  " + elemento);
-            }
-        }
-    }
-
-    private void mostrarError(GestionHotelesException e) {
-        System.out.println("Error: " + e.getMessage());
     }
 }

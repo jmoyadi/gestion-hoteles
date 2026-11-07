@@ -7,37 +7,29 @@ import com.databuilders.hoteles.controlador.ReservaController;
 import com.databuilders.hoteles.excepciones.GestionHotelesException;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 /**
  * Vista encargada de mostrar el menú y las operaciones de reservas.
  */
 public class ReservaView {
 
-    private static final DateTimeFormatter FORMATO_FECHA =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu")
-                    .withResolverStyle(ResolverStyle.STRICT);
-
     private final ReservaController controlador;
     private final ClienteController clienteController;
     private final HabitacionController habitacionController;
-    private final Scanner teclado;
+    private final Consola consola;
 
     public ReservaView(
             ReservaController controlador,
             ClienteController clienteController,
             HabitacionController habitacionController,
-            Scanner teclado) {
+            Consola consola) {
 
         this.controlador = controlador;
         this.clienteController = clienteController;
         this.habitacionController = habitacionController;
-        this.teclado = teclado;
+        this.consola = consola;
     }
 
     public void mostrarMenu() {
@@ -53,17 +45,17 @@ public class ReservaView {
             System.out.println("6. Modificar reserva");
             System.out.println("0. Volver");
 
-            opcion = leerEntero("Selecciona una opción: ");
+            opcion = consola.leerEntero("Selecciona una opción: ");
 
             try {
                 switch (opcion) {
-                    case 1 -> mostrarLista(
+                    case 1 -> consola.mostrarLista(
                             "Reservas registradas",
                             controlador.listarReservas());
 
                     case 2 -> {
-                        int id = leerEntero("ID de la reserva: ");
-                        mostrarLista(
+                        int id = consola.leerEntero("ID de la reserva: ");
+                        consola.mostrarLista(
                                 "Reserva consultada",
                                 controlador.buscarReservaPorId(id));
                     }
@@ -82,20 +74,20 @@ public class ReservaView {
                 }
 
             } catch (GestionHotelesException e) {
-                mostrarError(e);
+                consola.mostrarError(e);
             }
 
         } while (opcion != 0);
     }
 
     private void altaReserva() throws GestionHotelesException {
-        int idReserva = leerEntero("ID de la reserva: ");
-        int idCliente = leerEntero("ID del cliente: ");
-        int idHotel = leerEntero("ID del hotel: ");
+        int idReserva = consola.leerEntero("ID de la reserva: ");
+        int idCliente = consola.leerEntero("ID del cliente: ");
+        int idHotel = consola.leerEntero("ID del hotel: ");
 
-        LocalDate entrada = leerFecha(
+        LocalDate entrada = consola.leerFecha(
                 "Fecha de entrada (dd/mm/aaaa): ");
-        LocalDate salida = leerFecha(
+        LocalDate salida = consola.leerFecha(
                 "Fecha de salida (dd/mm/aaaa): ");
 
         List<String> disponibles =
@@ -108,9 +100,9 @@ public class ReservaView {
             return;
         }
 
-        mostrarLista("Habitaciones disponibles en esas fechas", disponibles);
+        consola.mostrarLista("Habitaciones disponibles en esas fechas", disponibles);
 
-        int personas = leerEntero("Número de personas: ");
+        int personas = consola.leerEntero("Número de personas: ");
 
         List<Integer> idsHabitaciones = leerIdsHabitaciones();
 
@@ -135,14 +127,14 @@ public class ReservaView {
 
 
     private void cancelarReserva() throws GestionHotelesException {
-        int id = leerEntero(
+        int id = consola.leerEntero(
                 "ID de la reserva que quieres cancelar: ");
 
-        mostrarLista(
+        consola.mostrarLista(
                 "Reserva a cancelar",
                 controlador.buscarReservaPorId(id));
 
-        if (leerSiNo()) {
+        if (consola.leerSiNo("¿Seguro que quieres cancelar esta reserva? (s/n): ")) {
             controlador.cancelarReserva(id);
             System.out.println("Reserva cancelada correctamente.");
         } else {
@@ -156,48 +148,48 @@ public class ReservaView {
                 "Buscar por: 1. Cliente  2. Hotel  3. Fecha de entrada"
                         + "  4. Fecha de salida  5. Estado");
 
-        switch (leerEntero("Elige el criterio: ")) {
+        switch (consola.leerEntero("Elige el criterio: ")) {
 
             case 1 -> {
-                int idCliente = leerEntero("ID del cliente: ");
+                int idCliente = consola.leerEntero("ID del cliente: ");
 
-                mostrarLista(
+                consola.mostrarLista(
                         "Reservas del cliente",
                         clienteController.consultarReservasCliente(idCliente));
             }
 
             case 2 -> {
-                int idHotel = leerEntero("ID del hotel: ");
+                int idHotel = consola.leerEntero("ID del hotel: ");
 
-                mostrarLista(
+                consola.mostrarLista(
                         "Reservas del hotel",
                         controlador.buscarReservasPorHotel(idHotel));
             }
 
             case 3 -> {
-                LocalDate fecha = leerFecha(
+                LocalDate fecha = consola.leerFecha(
                         "Fecha de entrada (dd/mm/aaaa): ");
 
-                mostrarLista(
+                consola.mostrarLista(
                         "Reservas con entrada el "
-                                + fecha.format(FORMATO_FECHA),
+                                + consola.formatearFecha(fecha),
                         controlador.buscarReservasPorFechaEntrada(fecha));
             }
 
             case 4 -> {
-                LocalDate fecha = leerFecha(
+                LocalDate fecha = consola.leerFecha(
                         "Fecha de salida (dd/mm/aaaa): ");
 
-                mostrarLista(
+                consola.mostrarLista(
                         "Reservas con salida el "
-                                + fecha.format(FORMATO_FECHA),
+                                + consola.formatearFecha(fecha),
                         controlador.buscarReservasPorFechaSalida(fecha));
             }
 
             case 5 -> {
                 String estado = leerEstado();
 
-                mostrarLista(
+                consola.mostrarLista(
                         "Reservas en estado " + estado,
                         controlador.buscarReservasPorEstado(estado));
             }
@@ -207,10 +199,10 @@ public class ReservaView {
     }
 
     private void modificarReserva() throws GestionHotelesException {
-        int idReserva = leerEntero(
+        int idReserva = consola.leerEntero(
                 "ID de la reserva que quieres modificar: ");
 
-        mostrarLista(
+        consola.mostrarLista(
                 "Reserva actual",
                 controlador.buscarReservaPorId(idReserva));
 
@@ -218,13 +210,13 @@ public class ReservaView {
                 "Introduce los datos nuevos "
                         + "(el cliente y el hotel no se pueden cambiar).");
 
-        LocalDate entrada = leerFecha(
+        LocalDate entrada = consola.leerFecha(
                 "Nueva fecha de entrada (dd/mm/aaaa): ");
 
-        LocalDate salida = leerFecha(
+        LocalDate salida = consola.leerFecha(
                 "Nueva fecha de salida (dd/mm/aaaa): ");
 
-        int personas = leerEntero("Número de personas: ");
+        int personas = consola.leerEntero("Número de personas: ");
 
         List<Integer> idsHabitaciones = leerIdsHabitaciones();
 
@@ -252,7 +244,7 @@ public class ReservaView {
         System.out.println("Escribe 0 cuando hayas terminado.");
 
         while (true) {
-            int idHabitacion = leerEntero("ID de habitación: ");
+            int idHabitacion = consola.leerEntero("ID de habitación: ");
 
             if (idHabitacion == 0) {
                 break;
@@ -262,58 +254,6 @@ public class ReservaView {
         }
 
         return idsHabitaciones;
-    }
-
-    private int leerEntero(String mensaje) {
-        while (true) {
-            System.out.print(mensaje);
-
-            try {
-                return Integer.parseInt(teclado.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println(
-                        "Debes introducir un número entero.");
-            }
-        }
-    }
-
-    private String leerTexto(String mensaje) {
-        System.out.print(mensaje);
-        return teclado.nextLine().trim();
-    }
-
-
-    private boolean leerSiNo() {
-        while (true) {
-            String respuesta = leerTexto(
-                    "¿Seguro que quieres cancelar esta reserva? (s/n): "
-            ).toLowerCase();
-
-            if (respuesta.equals("s") || respuesta.equals("si")
-                    || respuesta.equals("sí")) {
-                return true;
-            }
-
-            if (respuesta.equals("n") || respuesta.equals("no")) {
-                return false;
-            }
-
-            System.out.println("Responde s o n.");
-        }
-    }
-
-
-    private LocalDate leerFecha(String mensaje) {
-        while (true) {
-            try {
-                return LocalDate.parse(
-                        leerTexto(mensaje), FORMATO_FECHA);
-
-            } catch (DateTimeParseException e) {
-                System.out.println(
-                        "Fecha no válida. Usa el formato dd/mm/aaaa.");
-            }
-        }
     }
 
     /**
@@ -327,7 +267,7 @@ public class ReservaView {
             System.out.println(
                     "Estado: 1. Confirmada  2. Cancelada  3. Finalizada");
 
-            switch (leerEntero("Elige el estado: ")) {
+            switch (consola.leerEntero("Elige el estado: ")) {
                 case 1 -> {
                     return "confirmada";
                 }
@@ -340,21 +280,5 @@ public class ReservaView {
                 default -> System.out.println("Estado no válido.");
             }
         }
-    }
-
-    private void mostrarLista(String titulo, List<String> elementos) {
-        System.out.println("\n" + titulo + ":");
-
-        if (elementos.isEmpty()) {
-            System.out.println("  (no hay resultados)");
-        } else {
-            for (String elemento : elementos) {
-                System.out.println("  " + elemento);
-            }
-        }
-    }
-
-    private void mostrarError(GestionHotelesException e) {
-        System.out.println("Error: " + e.getMessage());
     }
 }

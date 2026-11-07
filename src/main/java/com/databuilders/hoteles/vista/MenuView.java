@@ -3,8 +3,6 @@ package com.databuilders.hoteles.vista;
 
 import com.databuilders.hoteles.controlador.MenuController;
 
-import java.util.Scanner;
-
 /**
  * Vista principal de la aplicación Gestor Hotel.
  * Permite acceder a los diferentes módulos del sistema.
@@ -15,25 +13,25 @@ public class MenuView {
     private final HotelView hotelView;
     private final HabitacionView habitacionView;
     private final ReservaView reservaView;
-    private final Scanner teclado;
+    private final Consola consola;
 
-    public MenuView(MenuController controlador, Scanner teclado) {
-        this.teclado = teclado;
+    public MenuView(MenuController controlador, Consola consola) {
+        this.consola = consola;
 
         this.clienteView = new ClienteView(
-                controlador.getClienteController(), teclado);
+                controlador.getClienteController(), consola);
 
         this.hotelView = new HotelView(
-                controlador.getHotelController(), teclado);
+                controlador.getHotelController(), consola);
 
         this.habitacionView = new HabitacionView(
-                controlador.getHabitacionController(), teclado);
+                controlador.getHabitacionController(), consola);
 
         this.reservaView = new ReservaView(
                 controlador.getReservaController(),
                 controlador.getClienteController(),
                 controlador.getHabitacionController(),
-                teclado);
+                consola);
     }
 
     public void mostrarMenu() {
@@ -47,7 +45,7 @@ public class MenuView {
             System.out.println("4. Gestionar reservas");
             System.out.println("0. Salir");
 
-            opcion = leerOpcion();
+            opcion = consola.leerEntero("Selecciona una opción: ");
 
             switch (opcion) {
                 case 1 -> clienteView.mostrarMenu();
@@ -61,18 +59,5 @@ public class MenuView {
             }
 
         } while (opcion != 0);
-    }
-
-    private int leerOpcion() {
-        while (true) {
-            System.out.print("Selecciona una opción: ");
-
-            try {
-                return Integer.parseInt(teclado.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println(
-                        "Debes introducir un número entero.");
-            }
-        }
     }
 }
