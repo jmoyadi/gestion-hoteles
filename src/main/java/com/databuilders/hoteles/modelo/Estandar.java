@@ -14,6 +14,16 @@ public class Estandar extends Habitacion {
     private boolean tieneEscritorio;
     private boolean tieneMinibar;
 
+    /** Habitación estándar nueva, sin id (ver Habitacion). */
+    public Estandar(int numero, int capacidad, double precioNoche,
+                    boolean tieneEscritorio, boolean tieneMinibar)
+            throws DatosInvalidosException {
+        super(numero, capacidad, precioNoche);
+        this.tieneEscritorio = tieneEscritorio;
+        this.tieneMinibar = tieneMinibar;
+    }
+
+    /** Habitación estándar que ya existe, con su id. */
     public Estandar(int id, int numero, int capacidad, double precioNoche,
                     boolean tieneEscritorio, boolean tieneMinibar)
             throws DatosInvalidosException {

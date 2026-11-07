@@ -40,13 +40,17 @@ public final class Reserva implements Identificable {
     // Reserva 0..* —incluye— 1..* Habitacion: habitaciones reservadas
     private List<Habitacion> habitaciones = new ArrayList<>();
 
-    public Reserva(int id, LocalDate fechaEntrada, LocalDate fechaSalida,
+    /**
+     * Crea una reserva nuevo, todavía sin guardar: el id es 0 hasta que se guarda
+     * en la base de datos, que lo genera (AUTO_INCREMENT), y Datos lo asigna
+     * con asignarId(). Es el constructor de las altas.
+     *
+     * Constructor sin id añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Reserva(LocalDate fechaEntrada, LocalDate fechaSalida,
                    int numPersonas, Cliente cliente, Hotel hotel,
                    List<Habitacion> habitaciones) throws DatosInvalidosException {
 
-        if (id <= 0) {
-            throw new DatosInvalidosException("El ID debe ser positivo.");
-        }
         if (cliente == null || hotel == null) {
             throw new DatosInvalidosException(
                     "La reserva debe tener un cliente y un hotel.");
@@ -55,7 +59,6 @@ public final class Reserva implements Identificable {
         // Reglas comunes con la modificación de la reserva
         validar(fechaEntrada, fechaSalida, numPersonas, hotel, habitaciones);
 
-        this.id = id;
         this.fechaEntrada = fechaEntrada;
         this.fechaSalida = fechaSalida;
         this.numPersonas = numPersonas;
@@ -65,6 +68,20 @@ public final class Reserva implements Identificable {
         this.estado = EstadoReserva.CONFIRMADA;
 
         this.importe = calcularImporte();
+    }
+
+    /**
+     * Crea una reserva nueva con un id ya conocido. Valida lo mismo que el
+     * constructor sin id y además el id.
+     */
+    public Reserva(int id, LocalDate fechaEntrada, LocalDate fechaSalida,
+                   int numPersonas, Cliente cliente, Hotel hotel,
+                   List<Habitacion> habitaciones) throws DatosInvalidosException {
+        this(fechaEntrada, fechaSalida, numPersonas, cliente, hotel, habitaciones);
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        this.id = id;
     }
 
     /**
@@ -200,6 +217,21 @@ public final class Reserva implements Identificable {
         this.numPersonas = nuevasPersonas;
         this.habitaciones = new ArrayList<>(nuevasHabitaciones);
         this.importe = calcularImporte();
+    }
+
+    /**
+     * Pone el id que ha generado la base de datos a un objeto creado sin id.
+     * Visibilidad de paquete: solo lo llama Datos, justo después de guardar
+     * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
+     */
+    void asignarId(int id) {
+        if (this.id != 0) {
+            throw new IllegalStateException("El ID ya está asignado.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID debe ser positivo.");
+        }
+        this.id = id;
     }
 
     public long calcularNoches() {

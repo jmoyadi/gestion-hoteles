@@ -14,17 +14,31 @@ public class Suite extends Habitacion {
     private boolean tieneSalonIndependiente;
     private int numeroBanos;
 
+    /** Suite nueva, sin id (ver Habitacion). */
+    public Suite(int numero, int capacidad, double precioNoche,
+                 boolean tieneSalonIndependiente, int numeroBanos)
+            throws DatosInvalidosException {
+        super(numero, capacidad, precioNoche);
+        comprobarBanos(numeroBanos);
+        this.tieneSalonIndependiente = tieneSalonIndependiente;
+        this.numeroBanos = numeroBanos;
+    }
+
+    /** Suite que ya existe, con su id. */
     public Suite(int id, int numero, int capacidad, double precioNoche,
                  boolean tieneSalonIndependiente, int numeroBanos)
             throws DatosInvalidosException {
         super(id, numero, capacidad, precioNoche);
+        comprobarBanos(numeroBanos);
+        this.tieneSalonIndependiente = tieneSalonIndependiente;
+        this.numeroBanos = numeroBanos;
+    }
 
+    /** Regla común a los dos constructores. */
+    private static void comprobarBanos(int numeroBanos) throws DatosInvalidosException {
         if (numeroBanos <= 0) {
             throw new DatosInvalidosException("El número de baños debe ser positivo.");
         }
-
-        this.tieneSalonIndependiente = tieneSalonIndependiente;
-        this.numeroBanos = numeroBanos;
     }
 
     public boolean isTieneSalonIndependiente() {

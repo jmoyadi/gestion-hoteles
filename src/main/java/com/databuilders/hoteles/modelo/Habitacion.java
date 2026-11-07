@@ -38,11 +38,15 @@ public abstract class Habitacion implements Identificable {
     // dos sentidos; la habitación necesita conocer sus reservas para saber si está libre.
     private final List<Reserva> reservas = new ArrayList<>();
 
-    public Habitacion(int id, int numero, int capacidad, double precioNoche)
+    /**
+     * Crea una habitación nuevo, todavía sin guardar: el id es 0 hasta que se guarda
+     * en la base de datos, que lo genera (AUTO_INCREMENT), y Datos lo asigna
+     * con asignarId(). Es el constructor de las altas.
+     *
+     * Constructor sin id añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Habitacion(int numero, int capacidad, double precioNoche)
             throws DatosInvalidosException {
-        if (id <= 0) {
-            throw new DatosInvalidosException("El ID debe ser positivo.");
-        }
         if (numero <= 0) {
             throw new DatosInvalidosException("El número de habitación debe ser positivo.");
         }
@@ -53,10 +57,37 @@ public abstract class Habitacion implements Identificable {
             throw new DatosInvalidosException("El precio por noche no puede ser negativo.");
         }
 
-        this.id = id;
         this.numero = numero;
         this.capacidad = capacidad;
         this.precioNoche = precioNoche;
+    }
+
+    /**
+     * Crea una habitación que ya existe, con su id (por ejemplo, al leerla de la base
+     * de datos). Valida lo mismo que el constructor sin id y además el id.
+     */
+    public Habitacion(int id, int numero, int capacidad, double precioNoche)
+            throws DatosInvalidosException {
+        this(numero, capacidad, precioNoche);
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
+    /**
+     * Pone el id que ha generado la base de datos a un objeto creado sin id.
+     * Visibilidad de paquete: solo lo llama Datos, justo después de guardar
+     * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
+     */
+    void asignarId(int id) {
+        if (this.id != 0) {
+            throw new IllegalStateException("El ID ya está asignado.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID debe ser positivo.");
+        }
+        this.id = id;
     }
 
     @Override
