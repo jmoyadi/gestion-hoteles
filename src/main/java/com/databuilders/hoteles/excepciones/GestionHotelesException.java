@@ -19,4 +19,12 @@ public abstract class GestionHotelesException extends Exception {
     protected GestionHotelesException(String mensaje) {
         super(mensaje);
     }
+
+    /**
+     * Igual que el anterior, pero guarda también la excepción original
+     * (por ejemplo, la SQLException de MySQL) para poder consultarla al depurar.
+     */
+    protected GestionHotelesException(String mensaje, Throwable causa) {
+        super(mensaje, causa);
+    }
 }
