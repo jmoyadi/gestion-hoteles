@@ -316,21 +316,29 @@ public class ReservaView {
         }
     }
 
+    /**
+     * Pide el estado con un menú numerado, como la categoría en HotelView:
+     * así no hay errores de escritura. Devuelve el estado como texto porque
+     * la vista no conoce el enumerado EstadoReserva del modelo; la traducción
+     * la hace ReservaController.
+     */
     private String leerEstado() {
         while (true) {
             System.out.println(
-                    "Estados: confirmada, cancelada o finalizada");
+                    "Estado: 1. Confirmada  2. Cancelada  3. Finalizada");
 
-            String estado = leerTexto("Introduce el estado: ")
-                    .toLowerCase();
-
-            if (estado.equals("confirmada")
-                    || estado.equals("cancelada")
-                    || estado.equals("finalizada")) {
-                return estado;
+            switch (leerEntero("Elige el estado: ")) {
+                case 1 -> {
+                    return "confirmada";
+                }
+                case 2 -> {
+                    return "cancelada";
+                }
+                case 3 -> {
+                    return "finalizada";
+                }
+                default -> System.out.println("Estado no válido.");
             }
-
-            System.out.println("Estado no válido.");
         }
     }
 
