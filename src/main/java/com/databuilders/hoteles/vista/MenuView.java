@@ -2,6 +2,7 @@
 package com.databuilders.hoteles.vista;
 
 import com.databuilders.hoteles.controlador.MenuController;
+import com.databuilders.hoteles.excepciones.GestionHotelesException;
 
 /**
  * Vista principal de la aplicación Gestor Hotel.
@@ -13,9 +14,11 @@ public class MenuView {
     private final HotelView hotelView;
     private final HabitacionView habitacionView;
     private final ReservaView reservaView;
+    private final MenuController controlador;
     private final Consola consola;
 
     public MenuView(MenuController controlador, Consola consola) {
+        this.controlador = controlador;
         this.consola = consola;
 
         this.clienteView = new ClienteView(
@@ -35,6 +38,8 @@ public class MenuView {
     }
 
     public void mostrarMenu() {
+        finalizarReservasPasadas();
+
         int opcion;
 
         do {
@@ -59,5 +64,22 @@ public class MenuView {
             }
 
         } while (opcion != 0);
+    }
+
+    /**
+     * Al arrancar, pide que se finalicen las reservas cuya salida ya ha
+     * pasado e informa si ha habido alguna. Si falla (por ejemplo, MySQL
+     * está parado) se muestra el error y el menú se abre igualmente.
+     */
+    private void finalizarReservasPasadas() {
+        try {
+            int finalizadas = controlador.finalizarReservasPasadas();
+            if (finalizadas > 0) {
+                System.out.println("Se han marcado como finalizadas " + finalizadas
+                        + " reserva(s) cuya fecha de salida ya ha pasado.");
+            }
+        } catch (GestionHotelesException e) {
+            consola.mostrarError(e);
+        }
     }
 }

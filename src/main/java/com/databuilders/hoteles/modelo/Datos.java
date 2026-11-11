@@ -164,6 +164,20 @@ public class Datos {
     }
 
     /**
+     * Pasa a FINALIZADA las reservas confirmadas cuya fecha de salida ya ha
+     * pasado (procedimiento finalizar_reservas). Se llama al arrancar la
+     * aplicación. Una reserva finalizada ya no se puede cancelar ni
+     * modificar (lo comprueban Reserva.cancelar() y Reserva.modificar()).
+     *
+     * Mejora añadida con ayuda de IA (Claude) en el Producto 3.
+     *
+     * @return cuántas reservas se han finalizado
+     */
+    public int finalizarReservasPasadas() throws PersistenciaException {
+        return reservaDAO.finalizarPasadas();
+    }
+
+    /**
      * Modifica las fechas, el número de personas y las habitaciones de una
      * reserva confirmada, y recalcula su importe. El cliente y el hotel no cambian.
      *

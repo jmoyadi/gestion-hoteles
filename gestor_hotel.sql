@@ -2,7 +2,7 @@
 -- gestor_hotel.sql
 -- Base de datos de la aplicación de gestión de hoteles (DataBuilders, FP.447 P3)
 --
--- Crea desde cero la base de datos gestor_hotel: 8 tablas y 2 procedimientos
+-- Crea desde cero la base de datos gestor_hotel: 8 tablas y 3 procedimientos
 -- almacenados. Se puede ejecutar varias veces: borra lo que crea y lo vuelve
 -- a crear, sin tocar nada más del servidor.
 --
@@ -39,6 +39,7 @@ USE gestor_hotel;
 -- ---------------------------------------------------------------------
 DROP PROCEDURE IF EXISTS crear_reserva;
 DROP PROCEDURE IF EXISTS cancelar_reserva;
+DROP PROCEDURE IF EXISTS finalizar_reservas;
 
 DROP TABLE IF EXISTS reserva_habitacion;
 DROP TABLE IF EXISTS reserva;
@@ -370,6 +371,28 @@ BEGIN
     UPDATE reserva SET estado = 'CANCELADA' WHERE id = p_id_reserva;
 
     COMMIT;
+END$$
+
+-- ---------------------------------------------------------------------
+-- finalizar_reservas
+-- Pasa a FINALIZADA las reservas confirmadas cuya fecha de salida ya ha
+-- pasado (es anterior a hoy). La aplicación lo llama al arrancar, así el
+-- estado de las reservas está al día sin que nadie tenga que hacerlo a mano.
+-- El día de salida la reserva sigue CONFIRMADA: se finaliza al día siguiente.
+--
+-- Es una sola sentencia UPDATE, que MySQL ejecuta de forma atómica, así
+-- que no hace falta una transacción explícita.
+--
+-- Parámetro de salida: cuántas reservas se han finalizado (ROW_COUNT()).
+-- ---------------------------------------------------------------------
+CREATE PROCEDURE finalizar_reservas(OUT p_finalizadas INT)
+BEGIN
+    UPDATE reserva
+       SET estado = 'FINALIZADA'
+     WHERE estado = 'CONFIRMADA'
+       AND fecha_salida < CURDATE();
+
+    SET p_finalizadas = ROW_COUNT();
 END$$
 
 DELIMITER ;

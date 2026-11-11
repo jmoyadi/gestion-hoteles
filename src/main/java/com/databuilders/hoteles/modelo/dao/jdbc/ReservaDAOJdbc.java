@@ -29,9 +29,10 @@ import java.util.StringJoiner;
  * Implementación JDBC de ReservaDAO.
  *
  * Usa las tres técnicas de la persistencia del Producto 3:
- * - Procedimientos almacenados (CallableStatement) para crear y cancelar:
- *   crear_reserva y cancelar_reserva de gestor_hotel.sql hacen sus
- *   comprobaciones y su propia transacción dentro de MySQL.
+ * - Procedimientos almacenados (CallableStatement) para crear, cancelar y
+ *   finalizar: crear_reserva y cancelar_reserva de gestor_hotel.sql hacen
+ *   sus comprobaciones y su propia transacción dentro de MySQL;
+ *   finalizar_reservas pasa a FINALIZADA las reservas ya terminadas.
  * - Transacción JDBC para modificar: actualiza la reserva y cambia sus
  *   habitaciones (borrar las anteriores e insertar las nuevas) en una sola
  *   unidad: o se guarda todo o nada.
@@ -46,6 +47,7 @@ public class ReservaDAOJdbc implements ReservaDAO {
 
     private static final String CREAR = "{CALL crear_reserva(?, ?, ?, ?, ?, ?, ?, ?)}";
     private static final String CANCELAR = "{CALL cancelar_reserva(?)}";
+    private static final String FINALIZAR = "{CALL finalizar_reservas(?)}";
 
     private static final String BLOQUEAR_RESERVA =
             "SELECT id FROM reserva WHERE id = ? FOR UPDATE";
@@ -118,6 +120,21 @@ public class ReservaDAOJdbc implements ReservaDAO {
                 case ErroresSQL.OPERACION_NO_PERMITIDA -> throw new OperacionNoPermitidaException(ErroresSQL.mensaje(e));
                 default -> throw ErroresSQL.persistencia("cancelar la reserva", e);
             }
+        }
+    }
+
+    @Override
+    public int finalizarPasadas() throws PersistenciaException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             CallableStatement llamada = conexion.prepareCall(FINALIZAR)) {
+
+            // Parámetro de salida: número de reservas finalizadas
+            llamada.registerOutParameter(1, Types.INTEGER);
+            llamada.execute();
+            return llamada.getInt(1);
+
+        } catch (SQLException e) {
+            throw ErroresSQL.persistencia("finalizar las reservas pasadas", e);
         }
     }
 

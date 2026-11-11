@@ -44,6 +44,14 @@ public interface ReservaDAO {
             OperacionNoPermitidaException, PersistenciaException;
 
     /**
+     * Pasa a FINALIZADA todas las reservas confirmadas cuya fecha de salida
+     * ya ha pasado.
+     *
+     * @return cuántas reservas se han finalizado
+     */
+    int finalizarPasadas() throws PersistenciaException;
+
+    /**
      * Guarda las nuevas fechas, personas, importe y habitaciones de una reserva
      * (todo o nada). Comprueba que las habitaciones estén libres sin contar
      * la propia reserva.
