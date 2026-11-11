@@ -26,11 +26,11 @@ class ReservaTest {
         Estandar habitacion2 = new Estandar(
                 2, 102, 2, 100.0, true, true);
 
-        Datos datos = new Datos();
-        datos.agregarCliente(cliente);
-        datos.agregarHotel(hotel);
-        datos.agregarHabitacion(hotel.getId(), habitacion1);
-        datos.agregarHabitacion(hotel.getId(), habitacion2);
+        // Las pruebas trabajan solo con objetos en memoria, sin Datos ni base
+        // de datos: así "mvn test" funciona en cualquier equipo. Están en el
+        // paquete modelo, así que pueden usar los métodos de paquete.
+        hotel.agregarHabitacion(habitacion1);
+        hotel.agregarHabitacion(habitacion2);
 
         LocalDate entrada = LocalDate.of(2026, 11, 10);
         LocalDate salida = LocalDate.of(2026, 11, 12);
@@ -69,10 +69,7 @@ class ReservaTest {
         Estandar habitacion = new Estandar(
                 20, 120, 2, 80.0, true, true);
 
-        Datos datos = new Datos();
-        datos.agregarCliente(cliente);
-        datos.agregarHotel(hotel);
-        datos.agregarHabitacion(hotel.getId(), habitacion);
+        hotel.agregarHabitacion(habitacion);
 
         LocalDate entrada = LocalDate.of(2026, 11, 10);
         LocalDate salida = LocalDate.of(2026, 11, 12);
@@ -81,11 +78,12 @@ class ReservaTest {
                 20, entrada, salida, 2,
                 cliente, hotel, List.of(habitacion));
 
-        datos.agregarReserva(reserva);
+        // La habitación guarda la reserva para calcular su disponibilidad
+        habitacion.agregarReserva(reserva);
 
         assertFalse(habitacion.estaDisponible(entrada, salida));
 
-        datos.cancelarReserva(reserva.getId());
+        reserva.cancelar();
 
         assertTrue(habitacion.estaDisponible(entrada, salida));
     }
@@ -102,10 +100,7 @@ class ReservaTest {
         Estandar habitacion = new Estandar(
                 30, 130, 2, 80.0, true, true);
 
-        Datos datos = new Datos();
-        datos.agregarCliente(cliente);
-        datos.agregarHotel(hotel);
-        datos.agregarHabitacion(hotel.getId(), habitacion);
+        hotel.agregarHabitacion(habitacion);
 
         LocalDate entrada = LocalDate.of(2026, 11, 10);
         LocalDate salida = LocalDate.of(2026, 11, 12);
@@ -114,7 +109,8 @@ class ReservaTest {
                 30, entrada, salida, 2,
                 cliente, hotel, List.of(habitacion));
 
-        datos.agregarReserva(reserva);
+        // La habitación guarda la reserva para calcular su disponibilidad
+        habitacion.agregarReserva(reserva);
 
         assertFalse(habitacion.estaDisponible(entrada, salida));
     }

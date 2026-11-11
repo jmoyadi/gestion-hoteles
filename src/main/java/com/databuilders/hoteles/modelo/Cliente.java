@@ -24,11 +24,15 @@ public class Cliente implements Identificable {
     // Cliente 1 —realiza— 0..* Reserva: reservas hechas por este cliente
     private List<Reserva> reservas = new ArrayList<>();
 
-    public Cliente(int id, String nombre, String apellidos, String email)
+    /**
+     * Crea un cliente nuevo, todavía sin guardar: el id es 0 hasta que se guarda
+     * en la base de datos, que lo genera (AUTO_INCREMENT), y Datos lo asigna
+     * con asignarId(). Es el constructor de las altas.
+     *
+     * Constructor sin id añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Cliente(String nombre, String apellidos, String email)
             throws DatosInvalidosException {
-        if (id <= 0) {
-            throw new DatosInvalidosException("El ID debe ser positivo.");
-        }
         if (nombre == null || nombre.isBlank()) {
             throw new DatosInvalidosException("El nombre es obligatorio.");
         }
@@ -39,16 +43,43 @@ public class Cliente implements Identificable {
             throw new DatosInvalidosException("El email no es válido.");
         }
 
-        this.id = id;
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.email = email;
     }
 
     /**
+     * Crea un cliente que ya existe, con su id (por ejemplo, al leerlo de la base
+     * de datos). Valida lo mismo que el constructor sin id y además el id.
+     */
+    public Cliente(int id, String nombre, String apellidos, String email)
+            throws DatosInvalidosException {
+        this(nombre, apellidos, email);
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
+    /**
+     * Pone el id que ha generado la base de datos a un objeto creado sin id.
+     * Visibilidad de paquete: solo lo llama Datos, justo después de guardar
+     * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
+     */
+    void asignarId(int id) {
+        if (this.id != 0) {
+            throw new IllegalStateException("El ID ya está asignado.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
+    /**
      * Registra una reserva hecha por este cliente.
-     * Visibilidad de paquete: solo la llama Datos al dar de alta la reserva,
-     * así la lista del cliente y la de Datos no pueden contradecirse.
+     * Visibilidad de paquete: solo la llama Datos, al cargar las reservas del
+     * cliente leídas de la base de datos (así se muestran y se cuentan).
      */
     void agregarReserva(Reserva reserva) {
         if (reserva == null) {

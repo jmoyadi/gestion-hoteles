@@ -1,0 +1,15 @@
+# Plantilla de configuración de la base de datos.
+#
+# 1. Copia este archivo en esta misma carpeta (src/main/resources) con el
+#    nombre db.properties.
+# 2. Cambia el usuario y la contraseña por los de tu MySQL.
+#
+# db.properties no se sube a Git (está en .gitignore): cada uno tiene el suyo.
+# Antes de conectar, crea la base de datos ejecutando gestor_hotel.sql.
+#
+# Si al conectar sale "Public Key Retrieval is not allowed", añade al final
+# de la URL: ?allowPublicKeyRetrieval=true
+
+db.url=jdbc:mysql://localhost:3306/gestor_hotel
+db.username=root
+db.password=cambia_esto

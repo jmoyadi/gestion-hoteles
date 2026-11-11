@@ -14,6 +14,16 @@ public class Superior extends Habitacion {
     private boolean tieneZonaEstar;
     private boolean tieneVistas;
 
+    /** Habitación superior nueva, sin id (ver Habitacion). */
+    public Superior(int numero, int capacidad, double precioNoche,
+                    boolean tieneZonaEstar, boolean tieneVistas)
+            throws DatosInvalidosException {
+        super(numero, capacidad, precioNoche);
+        this.tieneZonaEstar = tieneZonaEstar;
+        this.tieneVistas = tieneVistas;
+    }
+
+    /** Habitación superior que ya existe, con su id. */
     public Superior(int id, int numero, int capacidad, double precioNoche,
                     boolean tieneZonaEstar, boolean tieneVistas)
             throws DatosInvalidosException {

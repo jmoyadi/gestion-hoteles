@@ -40,13 +40,17 @@ public final class Reserva implements Identificable {
     // Reserva 0..* —incluye— 1..* Habitacion: habitaciones reservadas
     private List<Habitacion> habitaciones = new ArrayList<>();
 
-    public Reserva(int id, LocalDate fechaEntrada, LocalDate fechaSalida,
+    /**
+     * Crea una reserva nuevo, todavía sin guardar: el id es 0 hasta que se guarda
+     * en la base de datos, que lo genera (AUTO_INCREMENT), y Datos lo asigna
+     * con asignarId(). Es el constructor de las altas.
+     *
+     * Constructor sin id añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Reserva(LocalDate fechaEntrada, LocalDate fechaSalida,
                    int numPersonas, Cliente cliente, Hotel hotel,
                    List<Habitacion> habitaciones) throws DatosInvalidosException {
 
-        if (id <= 0) {
-            throw new DatosInvalidosException("El ID debe ser positivo.");
-        }
         if (cliente == null || hotel == null) {
             throw new DatosInvalidosException(
                     "La reserva debe tener un cliente y un hotel.");
@@ -55,7 +59,6 @@ public final class Reserva implements Identificable {
         // Reglas comunes con la modificación de la reserva
         validar(fechaEntrada, fechaSalida, numPersonas, hotel, habitaciones);
 
-        this.id = id;
         this.fechaEntrada = fechaEntrada;
         this.fechaSalida = fechaSalida;
         this.numPersonas = numPersonas;
@@ -65,6 +68,68 @@ public final class Reserva implements Identificable {
         this.estado = EstadoReserva.CONFIRMADA;
 
         this.importe = calcularImporte();
+    }
+
+    /**
+     * Crea una reserva nueva con un id ya conocido. Valida lo mismo que el
+     * constructor sin id y además el id.
+     */
+    public Reserva(int id, LocalDate fechaEntrada, LocalDate fechaSalida,
+                   int numPersonas, Cliente cliente, Hotel hotel,
+                   List<Habitacion> habitaciones) throws DatosInvalidosException {
+        this(fechaEntrada, fechaSalida, numPersonas, cliente, hotel, habitaciones);
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
+    /**
+     * Reconstruye una reserva que ya está guardada en la base de datos.
+     * Lo usa ReservaDAOJdbc al leer.
+     *
+     * Se diferencia del constructor anterior en que recibe el estado y el
+     * importe guardados (una reserva leída puede estar cancelada, y su importe
+     * es el que se calculó al crearla) y en que no comprueba que las
+     * habitaciones sean del hotel ni la capacidad: eso ya se comprobó al
+     * guardarla (procedimiento crear_reserva), y el hotel leído no trae
+     * cargadas sus habitaciones. Sí comprueba los datos básicos, para no
+     * crear un objeto inválido si la base de datos tuviera algo incorrecto.
+     *
+     * Constructor añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Reserva(int id, LocalDate fechaEntrada, LocalDate fechaSalida, int numPersonas,
+                   double importe, EstadoReserva estado, Cliente cliente, Hotel hotel,
+                   List<Habitacion> habitaciones) throws DatosInvalidosException {
+
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        if (cliente == null || hotel == null || estado == null) {
+            throw new DatosInvalidosException(
+                    "La reserva debe tener un cliente, un hotel y un estado.");
+        }
+        if (fechaEntrada == null || fechaSalida == null || !fechaSalida.isAfter(fechaEntrada)) {
+            throw new DatosInvalidosException(
+                    "La fecha de salida debe ser posterior a la entrada.");
+        }
+        if (numPersonas <= 0) {
+            throw new DatosInvalidosException("El número de personas debe ser positivo.");
+        }
+        if (habitaciones == null || habitaciones.isEmpty()) {
+            throw new DatosInvalidosException(
+                    "La reserva debe incluir al menos una habitación.");
+        }
+
+        this.id = id;
+        this.fechaEntrada = fechaEntrada;
+        this.fechaSalida = fechaSalida;
+        this.numPersonas = numPersonas;
+        this.importe = importe;
+        this.estado = estado;
+        this.cliente = cliente;
+        this.hotel = hotel;
+        this.habitaciones = new ArrayList<>(habitaciones);
     }
 
     /**
@@ -154,6 +219,21 @@ public final class Reserva implements Identificable {
         this.importe = calcularImporte();
     }
 
+    /**
+     * Pone el id que ha generado la base de datos a un objeto creado sin id.
+     * Visibilidad de paquete: solo lo llama Datos, justo después de guardar
+     * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
+     */
+    void asignarId(int id) {
+        if (this.id != 0) {
+            throw new IllegalStateException("El ID ya está asignado.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
     public long calcularNoches() {
         return ChronoUnit.DAYS.between(fechaEntrada, fechaSalida);
     }
@@ -223,10 +303,13 @@ public final class Reserva implements Identificable {
      * Texto legible de la reserva. Del cliente y del hotel solo se muestra el
      * nombre: imprimir el objeto entero provocaría un bucle infinito, porque el
      * cliente también conoce sus reservas.
+     *
+     * Se usan "-" y "EUR" en lugar de la flecha y del símbolo del euro, que
+     * la consola de Windows no muestra (salen como "?").
      */
     @Override
     public String toString() {
-        return String.format("[%d] %s → %s (%d noches) · %s %s · %s · %d hab. · %d pers. · %.2f € · %s",
+        return String.format("[%d] %s - %s (%d noches) · %s %s · %s · %d hab. · %d pers. · %.2f EUR · %s",
                 id, fechaEntrada, fechaSalida, calcularNoches(),
                 cliente.getNombre(), cliente.getApellidos(), hotel.getNombre(),
                 habitaciones.size(), numPersonas, importe, estado);

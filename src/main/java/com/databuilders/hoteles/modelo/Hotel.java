@@ -29,10 +29,14 @@ public class Hotel implements Identificable {
     // Se guardan en un Repositorio (LinkedHashMap por id), igual que en Datos
     private final Repositorio<Habitacion> habitaciones = new Repositorio<>("una habitación");
 
-    public Hotel(int id, String nombre, String ciudad) throws DatosInvalidosException {
-        if (id <= 0) {
-            throw new DatosInvalidosException("El ID debe ser positivo.");
-        }
+    /**
+     * Crea un hotel nuevo, todavía sin guardar: el id es 0 hasta que se guarda
+     * en la base de datos, que lo genera (AUTO_INCREMENT), y Datos lo asigna
+     * con asignarId(). Es el constructor de las altas.
+     *
+     * Constructor sin id añadido con ayuda de IA (Claude) en el Producto 3.
+     */
+    public Hotel(String nombre, String ciudad) throws DatosInvalidosException {
         if (nombre == null || nombre.isBlank()) {
             throw new DatosInvalidosException("El nombre del hotel es obligatorio.");
         }
@@ -40,16 +44,41 @@ public class Hotel implements Identificable {
             throw new DatosInvalidosException("La ciudad es obligatoria.");
         }
 
-        this.id = id;
         this.nombre = nombre;
         this.ciudad = ciudad;
     }
 
     /**
+     * Crea un hotel que ya existe, con su id (por ejemplo, al leerlo de la base
+     * de datos). Valida lo mismo que el constructor sin id y además el id.
+     */
+    public Hotel(int id, String nombre, String ciudad) throws DatosInvalidosException {
+        this(nombre, ciudad);
+        if (id <= 0) {
+            throw new DatosInvalidosException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
+    /**
+     * Pone el id que ha generado la base de datos a un objeto creado sin id.
+     * Visibilidad de paquete: solo lo llama Datos, justo después de guardar
+     * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
+     */
+    void asignarId(int id) {
+        if (this.id != 0) {
+            throw new IllegalStateException("El ID ya está asignado.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID debe ser positivo.");
+        }
+        this.id = id;
+    }
+
+    /**
      * Añade una habitación a este hotel.
-     * Visibilidad de paquete: solo la llama Datos.agregarHabitacion, que antes
-     * comprueba que el id no se use en ningún otro hotel de la cadena.
-     * Aquí se comprueba que el número de puerta no se repita en este hotel
+     * Visibilidad de paquete: solo la llama Datos, al cargar las habitaciones
+     * del hotel leídas de la base de datos. Aquí se comprueba que el número de puerta no se repita en este hotel
      * (el mismo número sí puede existir en otro hotel).
      */
     void agregarHabitacion(Habitacion habitacion) throws ElementoDuplicadoException {
