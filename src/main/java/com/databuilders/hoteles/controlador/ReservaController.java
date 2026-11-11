@@ -1,6 +1,7 @@
 
 package com.databuilders.hoteles.controlador;
 
+import com.databuilders.hoteles.excepciones.DatosInvalidosException;
 import com.databuilders.hoteles.excepciones.GestionHotelesException;
 import com.databuilders.hoteles.modelo.Datos;
 import com.databuilders.hoteles.modelo.EstadoReserva;
@@ -59,8 +60,11 @@ public class ReservaController extends ControladorBase {
                 }
             }
 
+            // DatosInvalidosException (no IllegalArgumentException): es un error
+            // del usuario y la vista solo captura GestionHotelesException; con
+            // IllegalArgumentException el programa se cerraba.
             if (encontrada == null) {
-                throw new IllegalArgumentException(
+                throw new DatosInvalidosException(
                         "La habitación con ID " + idHabitacion
                                 + " no pertenece al hotel seleccionado."
                 );
