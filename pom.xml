@@ -13,6 +13,8 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.11.4</junit.version>
+        <!-- Implementación de JPA (Jakarta Persistence 3.2) -->
+        <hibernate.version>7.4.17.Final</hibernate.version>
     </properties>
 
     <dependencies>
@@ -27,6 +29,14 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>9.5.0</version>
+        </dependency>
+
+        <!-- ORM: Hibernate como implementación de Jakarta Persistence.
+             Incluye la API jakarta.persistence, que es la que usará el código. -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
         </dependency>
 
     </dependencies>
