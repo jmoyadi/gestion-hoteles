@@ -3,6 +3,18 @@ package com.databuilders.hoteles.modelo;
 
 import com.databuilders.hoteles.excepciones.DatosInvalidosException;
 import com.databuilders.hoteles.excepciones.OperacionNoPermitidaException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -16,29 +28,81 @@ import java.util.List;
  * Contiene los datos básicos necesarios para
  * identificar y consultar las reservas.
  *
- * Es final (no admite subclases): el constructor llama a calcularImporte()
- * y así ninguna subclase puede cambiar ese cálculo antes de terminar de construirse.
+ * Hasta el Producto 3 era final, para que ninguna subclase pudiera cambiar
+ * calcularImporte(), que llama el constructor. En el Producto 4 deja de serlo
+ * porque JPA no admite entidades final (Hibernate crea subclases para cargar
+ * datos bajo demanda). El proyecto no define subclases de Reserva.
  *
  * Atributos de relación, validaciones y modificación de la reserva añadidos
  * con ayuda de IA (Claude).
+ *
+ * Producto 4: entidad JPA de la tabla reserva, con sus relaciones:
+ * - @ManyToOne hacia Cliente y Hotel (claves foráneas cliente_id y hotel_id);
+ * - @ManyToMany hacia Habitacion a través de la tabla intermedia
+ *   reserva_habitacion (relación N:M).
+ * Mapeo JPA añadido con ayuda de IA (Claude) en el Producto 4.
  */
-public final class Reserva implements Identificable {
+@Entity
+@Table(name = "reserva")
+public class Reserva implements Identificable {
 
     // Atributos privados de Reserva
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "fecha_entrada", nullable = false)
     private LocalDate fechaEntrada;
+
+    @Column(name = "fecha_salida", nullable = false)
     private LocalDate fechaSalida;
+
+    @Column(name = "num_personas", nullable = false)
     private int numPersonas;
+
+    // DECIMAL(10,2) en MySQL y double en Java, como el precio de Habitacion
+    @Column(name = "importe", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double importe;
+
+    // STRING: se guarda el nombre del valor ('CONFIRMADA'...), no su posición
+    // (ORDINAL), que cambiaría si alguien reordenara el enum. La columna es un
+    // ENUM de MySQL: columnDefinition lo indica para la validación del esquema.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado", nullable = false,
+            columnDefinition = "ENUM('CONFIRMADA','CANCELADA','FINALIZADA')")
     private EstadoReserva estado;
 
     // Relaciones (líneas del diagrama de clases)
     // Cliente 1 —realiza— 0..* Reserva: cliente que hace la reserva
+    // Carga inmediata (EAGER, la de @ManyToOne por defecto): una reserva
+    // siempre se muestra con el nombre de su cliente y de su hotel.
+    // Sin cascade: guardar una reserva no crea ni modifica clientes ni hoteles.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
+
     // Hotel 1 —recibe— 0..* Reserva: hotel de la reserva
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
+
     // Reserva 0..* —incluye— 1..* Habitacion: habitaciones reservadas
+    // Relación N:M con la tabla intermedia reserva_habitacion. Carga perezosa
+    // (LAZY, la de @ManyToMany por defecto): los DAO la cargan con JOIN FETCH
+    // en sus consultas, para no hacer una consulta extra por cada reserva.
+    @ManyToMany
+    @JoinTable(name = "reserva_habitacion",
+            joinColumns = @JoinColumn(name = "reserva_id"),
+            inverseJoinColumns = @JoinColumn(name = "habitacion_id"))
     private List<Habitacion> habitaciones = new ArrayList<>();
+
+    /**
+     * Constructor sin argumentos que exige JPA para crear el objeto al leer
+     * una fila. protected: el resto de la aplicación debe usar los
+     * constructores que validan los datos.
+     */
+    protected Reserva() {
+    }
 
     /**
      * Crea una reserva nuevo, todavía sin guardar: el id es 0 hasta que se guarda
@@ -67,7 +131,10 @@ public final class Reserva implements Identificable {
         this.habitaciones = new ArrayList<>(habitaciones);
         this.estado = EstadoReserva.CONFIRMADA;
 
-        this.importe = calcularImporte();
+        // Método privado y no calcularImporte(): al no ser final la clase
+        // (JPA), una subclase podría redefinir calcularImporte() y el
+        // constructor llamaría a su versión antes de terminar de construirse.
+        this.importe = importeSegunHabitaciones();
     }
 
     /**
@@ -225,6 +292,11 @@ public final class Reserva implements Identificable {
      * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
      */
     void asignarId(int id) {
+        if (this.id == id) {
+            // Con JPA, persist() ya ha puesto el id en el objeto al guardarlo:
+            // no hay nada que hacer (añadido en el Producto 4).
+            return;
+        }
         if (this.id != 0) {
             throw new IllegalStateException("El ID ya está asignado.");
         }
@@ -239,7 +311,12 @@ public final class Reserva implements Identificable {
     }
 
     public double calcularImporte() {
-        long noches = calcularNoches();
+        return importeSegunHabitaciones();
+    }
+
+    /** Precio por noche de cada habitación por el número de noches. */
+    private double importeSegunHabitaciones() {
+        long noches = ChronoUnit.DAYS.between(fechaEntrada, fechaSalida);
         double total = 0;
 
         for (Habitacion habitacion : habitaciones) {

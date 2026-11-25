@@ -27,6 +27,7 @@
         <class>com.databuilders.hoteles.modelo.Estandar</class>
         <class>com.databuilders.hoteles.modelo.Superior</class>
         <class>com.databuilders.hoteles.modelo.Suite</class>
+        <class>com.databuilders.hoteles.modelo.Reserva</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>
