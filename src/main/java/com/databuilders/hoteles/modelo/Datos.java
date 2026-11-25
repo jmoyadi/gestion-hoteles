@@ -113,6 +113,9 @@ public class Datos {
             }
         }
 
+        // JPA necesita el hotel de la habitación para la columna hotel_id
+        // (Producto 4); con JDBC no se usa, porque el DAO recibe idHotel.
+        habitacion.asignarHotel(hotel);
         habitacion.asignarId(habitacionDAO.insertar(idHotel, habitacion));
         return habitacion.getId();
     }

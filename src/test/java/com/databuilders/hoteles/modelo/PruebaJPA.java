@@ -10,7 +10,7 @@ import jakarta.persistence.EntityManager;
  *
  * Arranca la fábrica de JPA con persistence.xml y db.properties y hace una
  * consulta nativa a MySQL a través de un EntityManager. Después lee datos
- * con las entidades ya mapeadas (Cliente, Hotel): si funciona, el mapeo
+ * con las entidades ya mapeadas (Cliente, Hotel, Habitacion): si funciona, el mapeo
  * encaja con las tablas de gestor_hotel.sql.
  *
  * No es una prueba JUnit por el mismo motivo que PruebaConexionBD: necesita
@@ -39,6 +39,16 @@ public class PruebaJPA {
             Long hoteles = em.createQuery("SELECT COUNT(h) FROM Hotel h", Long.class)
                     .getSingleResult();
             System.out.println("Hoteles: " + hoteles);
+
+            // Herencia: se pide una Habitacion y JPA devuelve la subclase
+            // correcta (en datos_prueba.sql, la habitación 4 es la suite 301)
+            Habitacion habitacion = em.find(Habitacion.class, 4);
+            System.out.println("Habitación 4: " + (habitacion == null ? "no existe"
+                    : habitacion.getClass().getSimpleName() + " · " + habitacion));
+
+            Long habitaciones = em.createQuery("SELECT COUNT(h) FROM Habitacion h", Long.class)
+                    .getSingleResult();
+            System.out.println("Habitaciones: " + habitaciones);
 
         } catch (PersistenciaException e) {
             System.out.println("Error al iniciar JPA: " + e.getMessage());

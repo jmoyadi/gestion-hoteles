@@ -1,6 +1,20 @@
 package com.databuilders.hoteles.modelo;
 
 import com.databuilders.hoteles.excepciones.DatosInvalidosException;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -18,7 +32,24 @@ import java.util.List;
  * solo de un tipo concreto (Estandar, Superior o Suite).
  *
  * estaDisponible() y la lista de reservas corregidos con ayuda de IA (Claude).
+ *
+ * Producto 4: entidad JPA con herencia JOINED, la misma estrategia que ya
+ * tenía gestor_hotel.sql: los atributos comunes en la tabla habitacion y los
+ * propios de cada tipo en su subtabla (habitacion_estandar, _superior,
+ * _suite), unidas por la clave. Al leer, JPA hace los JOIN y crea el objeto
+ * de la subclase correcta (antes lo hacía a mano HabitacionDAOJdbc).
+ * Mapeo JPA añadido con ayuda de IA (Claude) en el Producto 4.
  */
+@Entity
+@Table(name = "habitacion")
+@Inheritance(strategy = InheritanceType.JOINED)
+// La columna tipo dice de qué subclase es cada fila. JOINED no la necesita,
+// pero la tabla la tiene como NOT NULL: con el discriminador, JPA la rellena
+// sola al guardar (con el @DiscriminatorValue de cada subclase).
+// columnDefinition: en MySQL es un ENUM, no un VARCHAR; sin indicarlo, la
+// validación del esquema no aceptaría el tipo de la columna.
+@DiscriminatorColumn(name = "tipo", discriminatorType = DiscriminatorType.STRING,
+        columnDefinition = "ENUM('ESTANDAR','SUPERIOR','SUITE')")
 public abstract class Habitacion implements Identificable {
 
     // Atributos privados comunes a todas las habitaciones.
@@ -27,16 +58,45 @@ public abstract class Habitacion implements Identificable {
     // un hotel o reservas con más personas que la capacidad, porque esas
     // reglas solo se comprueban al dar de alta la habitación y la reserva.
     // El precio sí se puede cambiar: el importe queda guardado en cada reserva.
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "numero", nullable = false)
     private int numero;
+
+    @Column(name = "capacidad", nullable = false)
     private int capacidad;
+
+    // En MySQL es DECIMAL(10,2) y en Java double. columnDefinition indica el
+    // tipo real de la columna para que la validación lo acepte. Pasar a
+    // BigDecimal sería más exacto para dinero, pero obligaría a cambiar los
+    // cálculos y las vistas de todo el programa (mejora para la memoria).
+    @Column(name = "precio_noche", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double precioNoche;
+
+    // Hotel al que pertenece (columna hotel_id, NOT NULL): JPA necesita
+    // saberlo para guardar la habitación. LAZY: el hotel no se lee de la base
+    // de datos salvo que se pida. No tiene getter público, para que nadie lo
+    // use cuando el EntityManager ya está cerrado (daría error de carga perezosa).
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "hotel_id", nullable = false)
+    private Hotel hotel;
 
     // Relaciones (líneas del diagrama de clases)
     // Reserva 0..* —incluye— 1..* Habitacion: reservas en las que está esta habitación.
     // La asociación no tiene flecha en el diagrama, así que se puede recorrer en los
     // dos sentidos; la habitación necesita conocer sus reservas para saber si está libre.
+    // @Transient: no es una columna; Datos carga las reservas aparte.
+    @Transient
     private final List<Reserva> reservas = new ArrayList<>();
+
+    /**
+     * Constructor sin argumentos que exige JPA para crear el objeto al leer
+     * una fila. protected: solo lo usan JPA y las subclases.
+     */
+    protected Habitacion() {
+    }
 
     /**
      * Crea una habitación nuevo, todavía sin guardar: el id es 0 hasta que se guarda
@@ -81,6 +141,11 @@ public abstract class Habitacion implements Identificable {
      * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
      */
     void asignarId(int id) {
+        if (this.id == id) {
+            // Con JPA, persist() ya ha puesto el id en el objeto al guardarlo:
+            // no hay nada que hacer (añadido en el Producto 4).
+            return;
+        }
         if (this.id != 0) {
             throw new IllegalStateException("El ID ya está asignado.");
         }
@@ -88,6 +153,18 @@ public abstract class Habitacion implements Identificable {
             throw new IllegalArgumentException("El ID debe ser positivo.");
         }
         this.id = id;
+    }
+
+    /**
+     * Indica el hotel al que pertenece la habitación antes de guardarla.
+     * Visibilidad de paquete: solo lo llama Datos al dar de alta la habitación.
+     * Añadido en el Producto 4 (JPA necesita el hotel para la columna hotel_id).
+     */
+    void asignarHotel(Hotel hotel) {
+        if (hotel == null) {
+            throw new IllegalArgumentException("El hotel no puede ser nulo.");
+        }
+        this.hotel = hotel;
     }
 
     @Override

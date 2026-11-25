@@ -23,6 +23,10 @@
         <!-- Entidades. Solo se usan las clases que aparezcan en esta lista. -->
         <class>com.databuilders.hoteles.modelo.Cliente</class>
         <class>com.databuilders.hoteles.modelo.Hotel</class>
+        <class>com.databuilders.hoteles.modelo.Habitacion</class>
+        <class>com.databuilders.hoteles.modelo.Estandar</class>
+        <class>com.databuilders.hoteles.modelo.Superior</class>
+        <class>com.databuilders.hoteles.modelo.Suite</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>
