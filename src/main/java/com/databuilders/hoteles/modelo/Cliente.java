@@ -1,6 +1,13 @@
 package com.databuilders.hoteles.modelo;
 
 import com.databuilders.hoteles.excepciones.DatosInvalidosException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,18 +18,46 @@ import java.util.List;
  * Contiene los datos básicos necesarios para identificar a cada cliente.
  *
  * Atributos de relación añadidos con ayuda de IA (Claude).
+ *
+ * Producto 4: es una entidad JPA que se guarda en la tabla cliente. Las
+ * anotaciones van en los atributos, así que JPA los lee y escribe
+ * directamente, sin pasar por los setters, que validan los datos.
+ * Mapeo JPA añadido con ayuda de IA (Claude) en el Producto 4.
  */
+@Entity
+@Table(name = "cliente")
 public class Cliente implements Identificable {
 
     // Atributos privados de Cliente
+    // El id lo genera MySQL (AUTO_INCREMENT): IDENTITY le dice a JPA que lo
+    // lea de la base de datos después del INSERT.
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
+
+    @Column(name = "apellidos", nullable = false, length = 150)
     private String apellidos;
+
+    @Column(name = "email", nullable = false, length = 150, unique = true)
     private String email;
 
     // Relaciones (líneas del diagrama de clases)
     // Cliente 1 —realiza— 0..* Reserva: reservas hechas por este cliente
+    // @Transient: no es una columna de la tabla cliente; Datos carga las
+    // reservas aparte, como en el Producto 3.
+    @Transient
     private List<Reserva> reservas = new ArrayList<>();
+
+    /**
+     * Constructor sin argumentos que exige JPA para crear el objeto al leer
+     * una fila. protected: el resto de la aplicación debe usar los
+     * constructores que validan los datos.
+     */
+    protected Cliente() {
+    }
 
     /**
      * Crea un cliente nuevo, todavía sin guardar: el id es 0 hasta que se guarda
@@ -67,6 +102,11 @@ public class Cliente implements Identificable {
      * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
      */
     void asignarId(int id) {
+        if (this.id == id) {
+            // Con JPA, persist() ya ha puesto el id en el objeto al guardarlo:
+            // no hay nada que hacer (añadido en el Producto 4).
+            return;
+        }
         if (this.id != 0) {
             throw new IllegalStateException("El ID ya está asignado.");
         }

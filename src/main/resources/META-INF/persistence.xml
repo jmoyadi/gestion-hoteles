@@ -20,8 +20,9 @@
              con la dependencia del pom.xml) para usar otra, como EclipseLink. -->
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
-        <!-- Entidades: se añadirán en la fase 2 (Cliente, Hotel, Habitacion...).
-             Solo se usan las clases que aparezcan en esta lista. -->
+        <!-- Entidades. Solo se usan las clases que aparezcan en esta lista. -->
+        <class>com.databuilders.hoteles.modelo.Cliente</class>
+        <class>com.databuilders.hoteles.modelo.Hotel</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

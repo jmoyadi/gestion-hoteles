@@ -3,6 +3,13 @@ package com.databuilders.hoteles.modelo;
 import com.databuilders.hoteles.excepciones.DatosInvalidosException;
 import com.databuilders.hoteles.excepciones.ElementoDuplicadoException;
 import com.databuilders.hoteles.excepciones.ElementoNoEncontradoException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -16,18 +23,41 @@ import java.util.List;
  *
  * Atributos de relación y uso de Repositorio para las habitaciones
  * añadidos con ayuda de IA (Claude).
+ *
+ * Producto 4: es una entidad JPA que se guarda en la tabla hotel (anotaciones
+ * en los atributos, como en Cliente).
+ * Mapeo JPA añadido con ayuda de IA (Claude) en el Producto 4.
  */
+@Entity
+@Table(name = "hotel")
 public class Hotel implements Identificable {
 
     // Atributos privados de Hotel
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "nombre", nullable = false, length = 150)
     private String nombre;
+
+    @Column(name = "ciudad", nullable = false, length = 100)
     private String ciudad;
 
     // Relaciones (líneas del diagrama de clases)
     // Hotel 1 ◆—tiene— 1..* Habitacion (composición): habitaciones del hotel
     // Se guardan en un Repositorio (LinkedHashMap por id), igual que en Datos
+    // @Transient: JPA no sabe guardar un Repositorio (solo List, Set o Map);
+    // Datos carga las habitaciones aparte, como en el Producto 3.
+    @Transient
     private final Repositorio<Habitacion> habitaciones = new Repositorio<>("una habitación");
+
+    /**
+     * Constructor sin argumentos que exige JPA para crear el objeto al leer
+     * una fila. protected: el resto de la aplicación debe usar los
+     * constructores que validan los datos.
+     */
+    protected Hotel() {
+    }
 
     /**
      * Crea un hotel nuevo, todavía sin guardar: el id es 0 hasta que se guarda
@@ -66,6 +96,11 @@ public class Hotel implements Identificable {
      * el objeto, para que nadie de fuera del modelo pueda cambiar un id.
      */
     void asignarId(int id) {
+        if (this.id == id) {
+            // Con JPA, persist() ya ha puesto el id en el objeto al guardarlo:
+            // no hay nada que hacer (añadido en el Producto 4).
+            return;
+        }
         if (this.id != 0) {
             throw new IllegalStateException("El ID ya está asignado.");
         }
