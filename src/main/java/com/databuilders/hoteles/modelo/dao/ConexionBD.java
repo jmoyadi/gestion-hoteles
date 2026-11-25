@@ -33,9 +33,9 @@ public final class ConexionBD {
     /** Nombre del archivo de configuración dentro de src/main/resources. */
     private static final String ARCHIVO_CONFIGURACION = "db.properties";
 
-    private static final String CLAVE_URL = "db.url";
-    private static final String CLAVE_USUARIO = "db.username";
-    private static final String CLAVE_PASSWORD = "db.password";
+    public static final String CLAVE_URL = "db.url";
+    public static final String CLAVE_USUARIO = "db.username";
+    public static final String CLAVE_PASSWORD = "db.password";
 
     /** Configuración leída la primera vez que se pide una conexión. */
     private static Properties configuracion;
@@ -57,6 +57,22 @@ public final class ConexionBD {
                 datos.getProperty(CLAVE_URL),
                 datos.getProperty(CLAVE_USUARIO),
                 datos.getProperty(CLAVE_PASSWORD));
+    }
+
+    /**
+     * Devuelve una copia de la configuración de db.properties (URL, usuario y
+     * contraseña). La usa GestorJPA (Producto 4) para que JDBC y JPA lean el
+     * mismo archivo, con las mismas comprobaciones y los mismos mensajes.
+     * Es una copia para que nadie pueda modificar la configuración compartida.
+     *
+     * @return las propiedades de conexión (claves CLAVE_URL, CLAVE_USUARIO y
+     *         CLAVE_PASSWORD)
+     * @throws SQLException si falta db.properties o alguna de sus claves
+     */
+    public static Properties leerConfiguracion() throws SQLException {
+        Properties copia = new Properties();
+        copia.putAll(cargarConfiguracion());
+        return copia;
     }
 
     /**
