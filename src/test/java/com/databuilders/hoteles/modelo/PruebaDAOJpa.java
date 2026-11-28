@@ -1,9 +1,13 @@
 package com.databuilders.hoteles.modelo;
 
 import com.databuilders.hoteles.excepciones.GestionHotelesException;
+import com.databuilders.hoteles.excepciones.PersistenciaException;
 import com.databuilders.hoteles.modelo.dao.ClienteDAO;
+import com.databuilders.hoteles.modelo.dao.HotelDAO;
 import com.databuilders.hoteles.modelo.dao.jpa.ClienteDAOJpa;
 import com.databuilders.hoteles.modelo.dao.jpa.GestorJPA;
+import com.databuilders.hoteles.modelo.dao.jpa.HotelDAOJpa;
+import jakarta.persistence.EntityManager;
 
 /**
  * Comprobación manual de los DAO JPA, uno a uno, antes de usarlos en Main.
@@ -24,6 +28,7 @@ public class PruebaDAOJpa {
     public static void main(String[] args) {
         try {
             probarClientes();
+            probarHoteles();
         } finally {
             GestorJPA.cerrar();
         }
@@ -66,6 +71,38 @@ public class PruebaDAOJpa {
                 System.out.println("eliminar: cliente " + id + " borrado");
             } catch (GestionHotelesException e) {
                 System.out.println("ERROR al borrar el cliente de prueba: " + e.getMessage());
+            }
+        }
+    }
+
+    private static void probarHoteles() {
+        System.out.println("=== HotelDAOJpa ===");
+        HotelDAO dao = new HotelDAOJpa();
+        int id = 0;
+        try {
+            Hotel nuevo = new Hotel("Hotel Prueba JPA", "Cádiz");
+            id = dao.insertar(nuevo);
+            System.out.println("insertar: ID " + id + " (en el objeto: " + nuevo.getId() + ")");
+            System.out.println("buscarPorId(1): " + dao.buscarPorId(1).getNombre());
+            System.out.println("listar: " + dao.listar().size() + " hotel(es)");
+            System.out.println("buscarPorCiudad(\"malaga\"): " + dao.buscarPorCiudad("malaga").size()
+                    + " hotel(es)");
+        } catch (GestionHotelesException e) {
+            System.out.println("ERROR inesperado: " + e.getMessage());
+        }
+
+        esperarError("buscarPorId(9999)", () -> dao.buscarPorId(9999));
+
+        // Limpieza: HotelDAO no tiene eliminar (la aplicación no borra hoteles),
+        // así que el hotel de prueba se borra directamente con un EntityManager
+        if (id > 0) {
+            try (EntityManager em = GestorJPA.crearEntityManager()) {
+                em.getTransaction().begin();
+                em.remove(em.find(Hotel.class, id));
+                em.getTransaction().commit();
+                System.out.println("limpieza: hotel " + id + " borrado");
+            } catch (PersistenciaException e) {
+                System.out.println("ERROR al borrar el hotel de prueba: " + e.getMessage());
             }
         }
     }
