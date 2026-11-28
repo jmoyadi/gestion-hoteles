@@ -11,6 +11,8 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.logging.Filter;
+import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -46,6 +48,18 @@ public final class GestorJPA {
      */
     private static final Logger LOG_HIBERNATE = Logger.getLogger("org.hibernate");
     private static final Logger LOG_POOL = Logger.getLogger("org.hibernate.orm.connections.pooling");
+
+    /*
+     * Cuando MySQL rechaza una sentencia (por ejemplo, un email repetido),
+     * Hibernate escribe el error como aviso antes de lanzar la excepción. Los
+     * DAO ya tratan esas excepciones y la vista muestra un mensaje claro, así
+     * que el aviso solo duplicaría el error en la consola. Esos avisos los
+     * escribe la clase SqlExceptionHelper de Hibernate: se descartan con un
+     * filtro por clase de origen, que no depende del nombre interno del
+     * registro (añadido en el Producto 4 tras probar ClienteDAOJpa).
+     */
+    private static final String ORIGEN_ERRORES_SQL =
+            "org.hibernate.engine.jdbc.spi.SqlExceptionHelper";
 
     /** Fábrica compartida; null hasta que se pide por primera vez. */
     private static EntityManagerFactory fabrica;
@@ -111,10 +125,23 @@ public final class GestorJPA {
         }
     }
 
-    /** Deja solo los avisos de Hibernate y oculta el del pool de conexiones. */
+    /**
+     * Deja solo los avisos de Hibernate y oculta el del pool de conexiones y
+     * los de errores de SQL que ya tratan los DAO.
+     */
     private static void silenciarMensajes() {
         LOG_HIBERNATE.setLevel(Level.WARNING);
         LOG_POOL.setLevel(Level.SEVERE);
+
+        // Filtro en las salidas del registro raíz (la consola): deja pasar
+        // todo salvo los mensajes que vienen de SqlExceptionHelper. Si la
+        // salida ya tenía un filtro, se respeta.
+        for (Handler salida : Logger.getLogger("").getHandlers()) {
+            Filter anterior = salida.getFilter();
+            salida.setFilter(registro ->
+                    !ORIGEN_ERRORES_SQL.equals(registro.getSourceClassName())
+                            && (anterior == null || anterior.isLoggable(registro)));
+        }
     }
 
     /**
