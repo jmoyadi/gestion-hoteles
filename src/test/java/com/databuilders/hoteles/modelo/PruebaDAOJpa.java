@@ -5,10 +5,12 @@ import com.databuilders.hoteles.excepciones.PersistenciaException;
 import com.databuilders.hoteles.modelo.dao.ClienteDAO;
 import com.databuilders.hoteles.modelo.dao.HabitacionDAO;
 import com.databuilders.hoteles.modelo.dao.HotelDAO;
+import com.databuilders.hoteles.modelo.dao.ReservaDAO;
 import com.databuilders.hoteles.modelo.dao.jpa.ClienteDAOJpa;
 import com.databuilders.hoteles.modelo.dao.jpa.GestorJPA;
 import com.databuilders.hoteles.modelo.dao.jpa.HabitacionDAOJpa;
 import com.databuilders.hoteles.modelo.dao.jpa.HotelDAOJpa;
+import com.databuilders.hoteles.modelo.dao.jpa.ReservaDAOJpa;
 import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
@@ -36,6 +38,7 @@ public class PruebaDAOJpa {
             probarClientes();
             probarHoteles();
             probarHabitaciones();
+            probarReservas();
         } finally {
             GestorJPA.cerrar();
         }
@@ -165,6 +168,104 @@ public class PruebaDAOJpa {
                 System.out.println("ERROR al borrar la habitación de prueba: " + e.getMessage());
             }
         }
+    }
+
+    private static void probarReservas() {
+        System.out.println("=== ReservaDAOJpa ===");
+        ReservaDAO dao = new ReservaDAOJpa();
+        LocalDate hoy = LocalDate.now();
+        int id = 0;
+        try {
+            // Consultas (JOIN FETCH de las habitaciones)
+            System.out.println("listar: " + dao.listar().size() + " reserva(s)");
+            Reserva dos = dao.buscarPorId(2);
+            System.out.println("buscarPorId(2): " + dos + " · habitaciones " + numerosDe(dos));
+            System.out.println("buscarPorCliente(1): " + dao.buscarPorCliente(1).size()
+                    + " · buscarPorHotel(1): " + dao.buscarPorHotel(1).size()
+                    + " · buscarPorEstado(CONFIRMADA): " + dao.buscarPorEstado(EstadoReserva.CONFIRMADA).size()
+                    + " · buscarPorFechaEntrada(" + dos.getFechaEntrada() + "): "
+                    + dao.buscarPorFechaEntrada(dos.getFechaEntrada()).size());
+
+            // Alta: la suite 301 del hotel 1 dentro de 60 días (2 noches)
+            Cliente cliente = new ClienteDAOJpa().buscarPorId(1);
+            Hotel hotel = conHabitaciones(new HotelDAOJpa().buscarPorId(1));
+            Reserva nueva = new Reserva(hoy.plusDays(60), hoy.plusDays(62), 2, cliente, hotel,
+                    List.of(habitacionNumero(hotel, 301)));
+            id = dao.insertar(nueva);
+            System.out.println("insertar: ID " + id + " (en el objeto: " + nueva.getId() + ") · "
+                    + dao.buscarPorId(id));
+
+            // La misma suite en fechas que se solapan
+            Reserva solapada = new Reserva(hoy.plusDays(61), hoy.plusDays(63), 2, cliente, hotel,
+                    List.of(habitacionNumero(hotel, 301)));
+            esperarError("insertar con la 301 ocupada", () -> dao.insertar(solapada));
+
+            // Modificar: se alarga a 5 noches y 3 personas (como Datos.modificarReserva)
+            Reserva leida = dao.buscarPorId(id);
+            Hotel suHotel = conHabitaciones(leida.getHotel());
+            leida.modificar(hoy.plusDays(60), hoy.plusDays(65), 3,
+                    List.of(habitacionNumero(suHotel, 301)));
+            dao.modificar(leida);
+            System.out.println("modificar: " + dao.buscarPorId(id));
+
+            // Modificar a la 201 en las fechas de la reserva 2: está ocupada
+            esperarError("modificar a la 201 en las fechas de la reserva 2", () -> {
+                leida.modificar(dos.getFechaEntrada(), dos.getFechaSalida(), 2,
+                        List.of(habitacionNumero(suHotel, 201)));
+                dao.modificar(leida);
+            });
+
+            // Cancelar
+            final int idPrueba = id;
+            dao.cancelar(idPrueba);
+            System.out.println("cancelar: estado " + dao.buscarPorId(idPrueba).getEstado());
+            esperarError("cancelar otra vez", () -> dao.cancelar(idPrueba));
+            esperarError("cancelar la 9999", () -> dao.cancelar(9999));
+
+            // Finalizar: pasa a FINALIZADA las confirmadas con la salida ya pasada
+            System.out.println("finalizarPasadas: " + dao.finalizarPasadas() + " reserva(s) finalizada(s)");
+        } catch (GestionHotelesException e) {
+            System.out.println("ERROR inesperado: " + e.getClass().getSimpleName() + " · " + e.getMessage());
+        }
+
+        // Limpieza: se borra la reserva de prueba (JPA borra también sus filas de reserva_habitacion)
+        if (id > 0) {
+            try (EntityManager em = GestorJPA.crearEntityManager()) {
+                em.getTransaction().begin();
+                em.remove(em.find(Reserva.class, id));
+                em.getTransaction().commit();
+                System.out.println("limpieza: reserva " + id + " borrada");
+            } catch (PersistenciaException e) {
+                System.out.println("ERROR al borrar la reserva de prueba: " + e.getMessage());
+            }
+        }
+    }
+
+    /** Añade al hotel sus habitaciones, como Datos.cargarHabitaciones (Reserva las necesita para validarse). */
+    private static Hotel conHabitaciones(Hotel hotel) throws GestionHotelesException {
+        for (Habitacion habitacion : new HabitacionDAOJpa().listarPorHotel(hotel.getId())) {
+            hotel.agregarHabitacion(habitacion);
+        }
+        return hotel;
+    }
+
+    /** La habitación del hotel con ese número de puerta. */
+    private static Habitacion habitacionNumero(Hotel hotel, int numero) {
+        for (Habitacion habitacion : hotel.getHabitaciones()) {
+            if (habitacion.getNumero() == numero) {
+                return habitacion;
+            }
+        }
+        throw new IllegalStateException("El hotel " + hotel.getId() + " no tiene la habitación "
+                + numero + " (vuelve a ejecutar datos_prueba.sql)");
+    }
+
+    private static List<Integer> numerosDe(Reserva reserva) {
+        List<Integer> numeros = new ArrayList<>();
+        for (Habitacion habitacion : reserva.getHabitaciones()) {
+            numeros.add(habitacion.getNumero());
+        }
+        return numeros;
     }
 
     /**
