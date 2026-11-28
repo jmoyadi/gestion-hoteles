@@ -11,9 +11,11 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-        // Datos guarda la información en MySQL con los DAO que crea la fábrica
-        // JDBC. Para usar otra tecnología (JPA en el Producto 4) solo cambia esta línea.
-        Datos datos = new Datos(DAOFactory.getDAOFactory(DAOFactory.Tipo.JDBC));
+        // Datos guarda la información en MySQL con los DAO que crea la fábrica.
+        // Producto 4: se usa JPA (Hibernate). Para volver a JDBC basta con
+        // cambiar Tipo.JPA por Tipo.JDBC en esta línea.
+        DAOFactory fabrica = DAOFactory.getDAOFactory(DAOFactory.Tipo.JPA);
+        Datos datos = new Datos(fabrica);
 
         MenuController controlador = new MenuController(datos);
 
@@ -22,6 +24,12 @@ public class Main {
         Consola consola = new Consola(new Scanner(System.in));
         MenuView vista = new MenuView(controlador, consola);
 
-        vista.mostrarMenu();
+        try {
+            vista.mostrarMenu();
+        } finally {
+            // Al salir (o si algo falla) se liberan los recursos de la
+            // persistencia: con JPA, la EntityManagerFactory y sus conexiones
+            fabrica.cerrar();
+        }
     }
 }

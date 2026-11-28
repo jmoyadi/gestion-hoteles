@@ -1,6 +1,7 @@
 package com.databuilders.hoteles.modelo.dao;
 
 import com.databuilders.hoteles.modelo.dao.jdbc.JdbcDAOFactory;
+import com.databuilders.hoteles.modelo.dao.jpa.JpaDAOFactory;
 
 /**
  * Fábrica de DAO (patrón Factory, en su variante Abstract Factory).
@@ -10,18 +11,22 @@ import com.databuilders.hoteles.modelo.dao.jdbc.JdbcDAOFactory;
  * no sabe qué tecnología hay detrás.
  *
  * Es abstracta: cada tecnología de persistencia tiene su propia fábrica
- * concreta que crea sus DAO. Ahora solo existe JdbcDAOFactory; en el
- * Producto 4 se añadirá otra (JPA) y un valor nuevo en Tipo, sin cambiar
- * Datos ni las interfaces.
+ * concreta que crea sus DAO: JdbcDAOFactory (Producto 3) y JpaDAOFactory
+ * (Producto 4). Añadir JPA ha consistido en una fábrica nueva y un valor
+ * nuevo en Tipo, sin cambiar Datos, los controladores, las vistas ni las
+ * interfaces DAO.
  *
- * Creada con ayuda de IA (Claude) en el Producto 3.
+ * Creada con ayuda de IA (Claude) en el Producto 3. Tipo.JPA y cerrar()
+ * añadidos con ayuda de IA (Claude) en el Producto 4.
  */
 public abstract class DAOFactory {
 
     /** Tecnologías de persistencia disponibles. */
     public enum Tipo {
         /** MySQL con JDBC (Producto 3). */
-        JDBC
+        JDBC,
+        /** MySQL con JPA, mapeo objeto-relacional con Hibernate (Producto 4). */
+        JPA
     }
 
     /**
@@ -36,6 +41,7 @@ public abstract class DAOFactory {
         }
         return switch (tipo) {
             case JDBC -> new JdbcDAOFactory();
+            case JPA -> new JpaDAOFactory();
         };
     }
 
@@ -46,4 +52,13 @@ public abstract class DAOFactory {
     public abstract HabitacionDAO getHabitacionDAO();
 
     public abstract ReservaDAO getReservaDAO();
+
+    /**
+     * Libera los recursos de la tecnología al salir del programa. Por defecto
+     * no hace nada (JDBC abre y cierra una conexión en cada operación); la
+     * fábrica JPA lo sobrescribe para cerrar la EntityManagerFactory.
+     * Así Main cierra la persistencia sin saber qué tecnología se usa.
+     */
+    public void cerrar() {
+    }
 }

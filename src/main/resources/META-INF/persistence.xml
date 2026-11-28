@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuración de JPA (Producto 4).
+
+    Una unidad de persistencia agrupa las entidades y la forma de conectarse.
+    La URL, el usuario y la contraseña NO están aquí, porque este archivo se
+    sube a Git: GestorJPA los lee de db.properties y se los pasa a JPA al crear
+    la fábrica.
+
+    Configuración preparada con ayuda de IA (Claude) en el Producto 4.
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2">
+
+    <persistence-unit name="gestorHotel" transaction-type="RESOURCE_LOCAL">
+
+        <!-- Implementación de JPA. Es lo único que habría que cambiar (junto
+             con la dependencia del pom.xml) para usar otra, como EclipseLink. -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Entidades. Solo se usan las clases que aparezcan en esta lista. -->
+        <class>com.databuilders.hoteles.modelo.Cliente</class>
+        <class>com.databuilders.hoteles.modelo.Hotel</class>
+        <class>com.databuilders.hoteles.modelo.Habitacion</class>
+        <class>com.databuilders.hoteles.modelo.Estandar</class>
+        <class>com.databuilders.hoteles.modelo.Superior</class>
+        <class>com.databuilders.hoteles.modelo.Suite</class>
+        <class>com.databuilders.hoteles.modelo.Reserva</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+
+            <!-- La estructura de la base de datos la define gestor_hotel.sql.
+                 validate: al arrancar, Hibernate comprueba que las entidades
+                 encajan con las tablas y, si no, da un error; nunca las crea
+                 ni las modifica. -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+        </properties>
+    </persistence-unit>
+</persistence>

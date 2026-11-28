@@ -43,3 +43,6 @@ build/
 
 # Configuración local de la base de datos
 db.properties
+
+### Visual Studio ###
+.vs/
