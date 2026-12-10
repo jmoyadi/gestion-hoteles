@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.BorderPane?>
+
+<!--
+    Ventana principal (equivalente a MenuView en la consola): menú superior y
+    una pestaña por sección. Cada pestaña es su propio FXML (fx:include), para
+    que cada pantalla se pueda hacer por separado.
+    Creada con ayuda de IA (Claude) en el Producto 5.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.databuilders.hoteles.vista.fx.VentanaPrincipalVista">
+    <top>
+        <MenuBar>
+            <Menu text="Archivo">
+                <MenuItem text="Salir" onAction="#salir"/>
+            </Menu>
+            <Menu text="Ayuda">
+                <MenuItem text="Acerca de" onAction="#acercaDe"/>
+            </Menu>
+        </MenuBar>
+    </top>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Clientes">
+                <fx:include source="clientes.fxml"/>
+            </Tab>
+            <Tab text="Hoteles">
+                <fx:include source="hoteles.fxml"/>
+            </Tab>
+            <Tab text="Habitaciones">
+                <fx:include source="habitaciones.fxml"/>
+            </Tab>
+            <Tab text="Reservas">
+                <fx:include source="reservas.fxml"/>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

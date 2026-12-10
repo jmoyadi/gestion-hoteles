@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+
+<!-- Pestaña Habitaciones. Esqueleto de la fase 1: se completa en la fase 2. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.databuilders.hoteles.vista.fx.HabitacionesVista">
+    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+    <center>
+        <Label text="Pantalla de habitaciones: en construcción"/>
+    </center>
+</BorderPane>
