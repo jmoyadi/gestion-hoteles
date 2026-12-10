@@ -1,14 +1,100 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<!-- Pestaña Habitaciones. Esqueleto de la fase 1: se completa en la fase 2. -->
+<!--
+    Pestaña Habitaciones: hotel arriba, tabla de habitaciones en el centro y,
+    a la derecha, la búsqueda de libres por fechas y el alta de habitaciones.
+    Creada con ayuda de IA (Claude) en el Producto 5.
+-->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.databuilders.hoteles.vista.fx.HabitacionesVista">
-    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+
+    <top>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <padding><Insets bottom="10"/></padding>
+            <Label text="Hotel:"/>
+            <ComboBox fx:id="comboHotel" prefWidth="280" onAction="#verTodas"/>
+            <Button text="Ver todas" onAction="#verTodas"/>
+            <Button text="Recargar hoteles" onAction="#recargarHoteles"/>
+        </HBox>
+    </top>
+
     <center>
-        <Label text="Pantalla de habitaciones: en construcción"/>
+        <VBox spacing="8">
+            <Label fx:id="etiquetaTabla" text="Habitaciones" style="-fx-font-weight: bold;"/>
+            <TableView fx:id="tablaHabitaciones" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="columnaId" text="ID" prefWidth="45"/>
+                    <TableColumn fx:id="columnaNumero" text="Número" prefWidth="65"/>
+                    <TableColumn fx:id="columnaTipo" text="Tipo" prefWidth="80"/>
+                    <TableColumn fx:id="columnaCapacidad" text="Personas" prefWidth="70"/>
+                    <TableColumn fx:id="columnaPrecio" text="Precio/noche" prefWidth="95"/>
+                    <TableColumn fx:id="columnaCaracteristicas" text="Características" prefWidth="250"/>
+                </columns>
+                <placeholder><Label text="No hay habitaciones que mostrar"/></placeholder>
+            </TableView>
+        </VBox>
     </center>
+
+    <right>
+        <VBox spacing="10" prefWidth="290">
+            <padding><Insets left="14"/></padding>
+            <Label text="Buscar libres por fechas" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="70"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Entrada" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <DatePicker fx:id="fechaEntrada" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Salida" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <DatePicker fx:id="fechaSalida" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <CheckBox fx:id="checkPersonas" text="Personas" onAction="#cambiarFiltroPersonas"
+                          GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="campoPersonas" promptText="p. ej. 3" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Button text="Buscar libres" maxWidth="Infinity" onAction="#buscarLibres"/>
+
+            <Separator/>
+
+            <Label text="Añadir habitación al hotel" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="70"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Tipo" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="comboTipo" onAction="#cambiarTipo" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Número" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="campoNumero" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Capacidad" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="campoCapacidad" promptText="personas" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Precio" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="campoPrecio" promptText="€ por noche" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+            <CheckBox fx:id="checkExtra1" text="Tiene escritorio"/>
+            <CheckBox fx:id="checkExtra2" text="Tiene minibar"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="etiquetaBanos" text="Baños" minWidth="70"/>
+                <TextField fx:id="campoBanos" prefWidth="80"/>
+            </HBox>
+            <Button text="Añadir" onAction="#anadir"/>
+        </VBox>
+    </right>
 </BorderPane>

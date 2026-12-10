@@ -9,4 +9,10 @@ package com.databuilders.hoteles.controlador;
  * @param habitaciones número de habitaciones del hotel
  */
 public record FilaHotel(int id, String nombre, String ciudad, int habitaciones) {
+
+    /** Texto con el que se muestra en las listas desplegables de la interfaz. */
+    @Override
+    public String toString() {
+        return "[" + id + "] " + nombre + " (" + ciudad + ")";
+    }
 }
