@@ -13,4 +13,11 @@ package com.databuilders.hoteles.controlador;
  */
 public record FilaHabitacion(int id, int numero, String tipo, int capacidad,
                              double precioNoche, String caracteristicas) {
+
+    /** Texto con el que se muestra en las listas de selección (pantalla de reservas). */
+    @Override
+    public String toString() {
+        return String.format("[%d] Hab. %d · %s · %d pers. · %.2f €/noche",
+                id, numero, tipo, capacidad, precioNoche);
+    }
 }

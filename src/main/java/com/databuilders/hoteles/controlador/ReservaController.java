@@ -20,6 +20,10 @@ import java.util.List;
  *
  * Operaciones procedentes del Controlador del Producto 2, añadidas con
  * ayuda de IA (Claude).
+ *
+ * Producto 5: se añaden métodos de solo lectura que devuelven filas
+ * (FilaReserva) para la tabla de la interfaz gráfica, uno por cada consulta
+ * de texto que ya existía. Los métodos anteriores no cambian.
  */
 public class ReservaController extends ControladorBase {
 
@@ -133,5 +137,67 @@ public class ReservaController extends ControladorBase {
             case "finalizada" -> EstadoReserva.FINALIZADA;
             default -> throw new IllegalArgumentException("Estado no válido.");
         };
+    }
+
+    // ---------- Consultas para la interfaz gráfica (Producto 5) ----------
+
+    public List<FilaReserva> filasReservas() throws GestionHotelesException {
+        return aFilas(datos.listarReservas());
+    }
+
+    public FilaReserva filaReservaPorId(int idReserva) throws GestionHotelesException {
+        return aFila(datos.buscarReservaPorId(idReserva));
+    }
+
+    public List<FilaReserva> filasReservasPorCliente(int idCliente)
+            throws GestionHotelesException {
+        return aFilas(datos.consultarReservasCliente(idCliente));
+    }
+
+    public List<FilaReserva> filasReservasPorHotel(int idHotel)
+            throws GestionHotelesException {
+        return aFilas(datos.buscarReservasPorHotel(idHotel));
+    }
+
+    public List<FilaReserva> filasReservasPorFechaEntrada(LocalDate fecha)
+            throws GestionHotelesException {
+        return aFilas(datos.buscarReservasPorFechaEntrada(fecha));
+    }
+
+    public List<FilaReserva> filasReservasPorFechaSalida(LocalDate fecha)
+            throws GestionHotelesException {
+        return aFilas(datos.buscarReservasPorFechaSalida(fecha));
+    }
+
+    public List<FilaReserva> filasReservasPorEstado(String estado)
+            throws GestionHotelesException {
+        return aFilas(datos.buscarReservasPorEstado(estadoDeTexto(estado)));
+    }
+
+    /** Convierte las reservas del modelo en filas (añadido con ayuda de IA en el P5). */
+    private static List<FilaReserva> aFilas(List<Reserva> reservas) {
+        List<FilaReserva> filas = new ArrayList<>();
+        for (Reserva reserva : reservas) {
+            filas.add(aFila(reserva));
+        }
+        return filas;
+    }
+
+    private static FilaReserva aFila(Reserva reserva) {
+        List<Integer> ids = new ArrayList<>();
+        List<String> numeros = new ArrayList<>();
+        for (Habitacion habitacion : reserva.getHabitaciones()) {
+            ids.add(habitacion.getId());
+            numeros.add(String.valueOf(habitacion.getNumero()));
+        }
+        Cliente cliente = reserva.getCliente();
+        String estado = reserva.getEstado().name();
+        return new FilaReserva(reserva.getId(),
+                cliente.getId(), cliente.getNombre() + " " + cliente.getApellidos(),
+                reserva.getHotel().getId(), reserva.getHotel().getNombre(),
+                reserva.getFechaEntrada(), reserva.getFechaSalida(), reserva.calcularNoches(),
+                reserva.getNumPersonas(), String.join(", ", numeros), List.copyOf(ids),
+                reserva.getImporte(),
+                estado.charAt(0) + estado.substring(1).toLowerCase());
     }
 }

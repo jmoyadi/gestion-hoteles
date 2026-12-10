@@ -14,4 +14,10 @@ package com.databuilders.hoteles.controlador;
  * @param reservas número de reservas del cliente (incluidas las canceladas)
  */
 public record FilaCliente(int id, String nombre, String apellidos, String email, int reservas) {
+
+    /** Texto con el que se muestra en las listas desplegables de la interfaz. */
+    @Override
+    public String toString() {
+        return "[" + id + "] " + nombre + " " + apellidos;
+    }
 }
