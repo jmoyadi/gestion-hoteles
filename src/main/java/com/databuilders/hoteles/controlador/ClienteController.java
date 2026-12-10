@@ -5,6 +5,7 @@ import com.databuilders.hoteles.excepciones.GestionHotelesException;
 import com.databuilders.hoteles.modelo.Cliente;
 import com.databuilders.hoteles.modelo.Datos;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -13,6 +14,10 @@ import java.util.List;
  *
  * Operaciones procedentes del Controlador del Producto 2, añadidas con
  * ayuda de IA (Claude).
+ *
+ * Producto 5: se añaden métodos de solo lectura que devuelven filas
+ * (FilaCliente) para las tablas de la interfaz gráfica. Los métodos
+ * anteriores no cambian y la vista de consola los sigue usando.
  */
 public class ClienteController extends ControladorBase {
 
@@ -53,5 +58,28 @@ public class ClienteController extends ControladorBase {
 
     public void eliminarCliente(int id) throws GestionHotelesException {
         datos.eliminarCliente(id);
+    }
+
+    // ---------- Consultas para la interfaz gráfica (Producto 5) ----------
+
+    /** Todos los clientes, como filas de tabla. */
+    public List<FilaCliente> filasClientes() throws GestionHotelesException {
+        return aFilas(datos.listarClientes());
+    }
+
+    /** Clientes cuyo nombre o apellidos contienen el texto, como filas de tabla. */
+    public List<FilaCliente> filasClientesPorNombre(String texto)
+            throws GestionHotelesException {
+        return aFilas(datos.buscarClientesPorNombre(texto));
+    }
+
+    /** Convierte los clientes del modelo en filas (añadido con ayuda de IA en el P5). */
+    private static List<FilaCliente> aFilas(List<Cliente> clientes) {
+        List<FilaCliente> filas = new ArrayList<>();
+        for (Cliente cliente : clientes) {
+            filas.add(new FilaCliente(cliente.getId(), cliente.getNombre(),
+                    cliente.getApellidos(), cliente.getEmail(), cliente.getReservas().size()));
+        }
+        return filas;
     }
 }
