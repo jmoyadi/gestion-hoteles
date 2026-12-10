@@ -10,6 +10,7 @@ import com.databuilders.hoteles.modelo.Suite;
 import com.databuilders.hoteles.excepciones.GestionHotelesException;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,6 +21,10 @@ import java.util.List;
  * ayuda de IA (Claude).
  * Consultas de habitaciones a través de Datos corregidas con ayuda de IA
  * (Claude) en el Producto 3.
+ *
+ * Producto 5: se añaden métodos de solo lectura que devuelven filas
+ * (FilaHotel) para la tabla de la interfaz gráfica. Los métodos anteriores no
+ * cambian.
  */
 public class HotelController extends ControladorBase {
 
@@ -69,6 +74,29 @@ public class HotelController extends ControladorBase {
             int idHotel, LocalDate entrada, LocalDate salida)
             throws GestionHotelesException {
         return datos.contarHabitacionesDisponibles(idHotel, entrada, salida);
+    }
+
+    // ---------- Consultas para la interfaz gráfica (Producto 5) ----------
+
+    /** Todos los hoteles, como filas de tabla. */
+    public List<FilaHotel> filasHoteles() throws GestionHotelesException {
+        return aFilas(datos.listarHoteles());
+    }
+
+    /** Hoteles de una ciudad, como filas de tabla. */
+    public List<FilaHotel> filasHotelesPorCiudad(String ciudad)
+            throws GestionHotelesException {
+        return aFilas(datos.buscarHotelesPorCiudad(ciudad));
+    }
+
+    /** Convierte los hoteles del modelo en filas (añadido con ayuda de IA en el P5). */
+    private static List<FilaHotel> aFilas(List<Hotel> hoteles) {
+        List<FilaHotel> filas = new ArrayList<>();
+        for (Hotel hotel : hoteles) {
+            filas.add(new FilaHotel(hotel.getId(), hotel.getNombre(), hotel.getCiudad(),
+                    hotel.getHabitaciones().size()));
+        }
+        return filas;
     }
 
     /**
